@@ -1,0 +1,549 @@
+
+{% extends "base.html" %}
+{% block title %}Smart Queue | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+.cp-queue {
+    color: #173f35;
+}
+
+.cp-queue .queue-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px 35px;
+    border-radius: 25px;
+    color: white;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(137,255,203,.23), transparent 30%),
+        linear-gradient(120deg, #075b4c, #099879);
+    box-shadow: 0 16px 35px rgba(5,100,75,.13);
+}
+
+.cp-queue .queue-hero::after {
+    content: "⌁";
+    position: absolute;
+    right: 35px;
+    top: -90px;
+    font-size: 250px;
+    line-height: 1;
+    color: rgba(255,255,255,.07);
+}
+
+.cp-queue .hero-label {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50px;
+    background: rgba(255,255,255,.1);
+    color: #c9f8e3;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.cp-queue .queue-hero h1 {
+    margin: 15px 0 7px;
+    font-size: clamp(27px, 4vw, 36px);
+    font-weight: 850;
+}
+
+.cp-queue .queue-hero p {
+    margin: 0;
+    color: rgba(255,255,255,.76);
+    font-size: 13px;
+}
+
+.cp-queue .queue-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cp-queue .queue-info span {
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.15);
+    color: #effff6;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cp-queue .queue-section-title {
+    font-size: 21px;
+    font-weight: 850;
+    color: #173f35;
+}
+
+.cp-queue .queue-section-subtitle {
+    color: #84958d;
+    font-size: 12px;
+}
+
+.cp-queue .queue-table-card {
+    overflow: hidden;
+    border: 1px solid #e5f0e9;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 12px 35px rgba(20,80,55,.045);
+}
+
+.cp-queue .queue-table {
+    margin: 0;
+    min-width: 1050px;
+    vertical-align: middle;
+}
+
+.cp-queue .queue-table thead th {
+    padding: 16px 13px;
+    border-bottom: 1px solid #e3eee7;
+    background: #f0faf4;
+    color: #517466;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.cp-queue .queue-table tbody td {
+    padding: 16px 13px;
+    border-color: #edf3ef;
+    color: #48665a;
+    font-size: 12px;
+}
+
+.cp-queue .queue-table tbody tr {
+    transition: .2s ease;
+}
+
+.cp-queue .queue-table tbody tr:hover {
+    background: #f7fcf9;
+}
+
+.cp-queue .token-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 49px;
+    min-height: 42px;
+    padding: 7px;
+    border-radius: 12px;
+    background: #e2f8ec;
+    color: #087f68;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.cp-queue .token-unassigned {
+    display: inline-block;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: #fff5df;
+    color: #a47a2d;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.cp-queue .patient-name {
+    color: #214b3b;
+    font-weight: 800;
+}
+
+.cp-queue .doctor-name {
+    color: #087f68;
+    font-weight: 700;
+}
+
+.cp-queue .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 50px;
+    background: #f0f5f2;
+    color: #647b70;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.cp-queue .status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.cp-queue .status-waiting {
+    background: #fff5df;
+    color: #a47724;
+}
+
+.cp-queue .status-serving {
+    background: #e2f2ff;
+    color: #357eb9;
+}
+
+.cp-queue .status-done {
+    background: #e0f8eb;
+    color: #16845c;
+}
+
+.cp-queue .status-skipped {
+    background: #ffe9e9;
+    color: #bf5a5a;
+}
+
+.cp-queue .appointment-status {
+    color: #597367;
+    font-weight: 700;
+}
+
+.cp-queue .queue-update-form {
+    min-width: 125px;
+}
+
+.cp-queue .queue-update-form .form-select {
+    min-height: 38px;
+    border: 1px solid #e0ece4;
+    border-radius: 9px;
+    background-color: #f9fcfa;
+    color: #34594c;
+    font-size: 11px;
+    box-shadow: none;
+}
+
+.cp-queue .queue-update-form .form-select:focus {
+    border-color: #55bd96;
+    box-shadow: 0 0 0 3px rgba(8,127,104,.08);
+}
+
+.cp-queue .btn-queue-update {
+    width: 100%;
+    margin-top: 7px;
+    padding: 8px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(120deg, #099879, #056451);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.cp-queue .btn-queue-update:hover {
+    color: white;
+    filter: brightness(1.08);
+}
+
+.cp-queue .queue-empty {
+    padding: 55px 20px;
+    text-align: center;
+    border: 1px dashed #b9dfca;
+    border-radius: 19px;
+    background: #f5fcf7;
+}
+
+.cp-queue .queue-empty-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 15px;
+    border-radius: 20px;
+    background: #e0f8eb;
+    color: #087f68;
+    font-size: 28px;
+}
+
+.cp-queue .queue-empty h3 {
+    font-size: 19px;
+    font-weight: 850;
+}
+
+.cp-queue .queue-empty p {
+    margin: 0;
+    color: #82958b;
+    font-size: 12px;
+}
+
+.cp-queue .queue-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.cp-queue .queue-note {
+    color: #8a9b92;
+    font-size: 11px;
+}
+
+.cp-queue .btn-queue-back {
+    padding: 11px 18px;
+    border: 1px solid #dcebe2;
+    border-radius: 11px;
+    background: white;
+    color: #537365;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.cp-queue .btn-queue-back:hover {
+    background: #f1faf5;
+    color: #087f68;
+}
+
+@media(max-width: 576px) {
+    .cp-queue .queue-hero {
+        padding: 27px 22px;
+    }
+
+    .cp-queue .queue-hero::after {
+        right: 0;
+        font-size: 170px;
+    }
+
+    .cp-queue .queue-info {
+        gap: 8px;
+    }
+
+    .cp-queue .queue-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cp-queue .btn-queue-back {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="cp-queue">
+
+    <!-- HERO -->
+    <section class="queue-hero mb-4">
+
+        <div class="hero-label">
+            ✦ CAREPOINT SMART HEALTHCARE
+        </div>
+
+        <h1>Smart Token & Queue</h1>
+
+        <p>
+            Monitor appointment tokens and manage patient queue progress
+            from one organized workspace.
+        </p>
+
+        <div class="queue-info">
+            <span>◷ Today's Appointments</span>
+            <span>✚ Smart Queue Management</span>
+        </div>
+
+    </section>
+
+
+    <!-- QUEUE HEADING -->
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+
+        <div>
+            <h2 class="queue-section-title mb-1">
+                Queue Overview
+            </h2>
+
+            <p class="queue-section-subtitle mb-0">
+                Appointment and patient token details
+            </p>
+        </div>
+
+        {% if session.get('role') in ['admin', 'doctor'] %}
+            <span class="status-badge status-serving">
+                Management Access
+            </span>
+        {% endif %}
+
+    </div>
+
+
+    <!-- QUEUE TABLE -->
+    {% if appointments %}
+
+    <div class="queue-table-card">
+
+        <div class="table-responsive">
+
+            <table class="table queue-table">
+
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Appointment</th>
+                        <th>Queue Status</th>
+
+                        {% if session.get('role') in ['admin', 'doctor'] %}
+                            <th>Update Queue</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for a in appointments %}
+
+                    <tr>
+
+                        <!-- TOKEN -->
+                        <td>
+                            {% if a.token_number %}
+                                <span class="token-number">
+                                    #{{ a.token_number }}
+                                </span>
+                            {% else %}
+                                <span class="token-unassigned">
+                                    Not assigned
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- PATIENT -->
+                        <td>
+                            <span class="patient-name">
+                                {{ a.patient_name or session.get('name', 'Patient') }}
+                            </span>
+                        </td>
+
+                        <!-- DOCTOR -->
+                        <td>
+                            <span class="doctor-name">
+                                {{ a.doctor_name or '—' }}
+                            </span>
+                        </td>
+
+                        <!-- DATE -->
+                        <td>{{ a.appointment_date }}</td>
+
+                        <!-- TIME -->
+                        <td>{{ a.appointment_time }}</td>
+
+                        <!-- APPOINTMENT STATUS -->
+                        <td>
+                            <span class="appointment-status">
+                                {{ a.status }}
+                            </span>
+                        </td>
+
+                        <!-- QUEUE STATUS -->
+                        <td>
+                            {% set queue_state = a.queue_status or 'Waiting' %}
+
+                            <span class="status-badge
+                                {% if queue_state == 'Waiting' %}status-waiting
+                                {% elif queue_state == 'Serving' %}status-serving
+                                {% elif queue_state == 'Done' %}status-done
+                                {% elif queue_state == 'Skipped' %}status-skipped
+                                {% endif %}">
+                                {{ queue_state }}
+                            </span>
+                        </td>
+
+                        <!-- ADMIN / DOCTOR UPDATE -->
+                        {% if session.get('role') in ['admin', 'doctor'] %}
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('update_queue_status', appointment_id=a.id) }}"
+                                class="queue-update-form"
+                            >
+
+                                <select
+                                    name="queue_status"
+                                    class="form-select"
+                                    required
+                                >
+
+                                    {% for s in ['Waiting', 'Serving', 'Done', 'Skipped'] %}
+
+                                    <option
+                                        value="{{ s }}"
+                                        {% if a.queue_status == s %}selected{% endif %}
+                                    >
+                                        {{ s }}
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <button
+                                    class="btn btn-queue-update"
+                                    type="submit"
+                                >
+                                    Update Status →
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+    <div class="queue-empty">
+
+        <div class="queue-empty-icon">◷</div>
+
+        <h3>No appointments found</h3>
+
+        <p>
+            There are currently no appointments available in the queue.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- FOOTER -->
+    <div class="queue-footer">
+
+        <div class="queue-note">
+            ✦ Queue status is displayed according to available appointment records.
+        </div>
+
+        <a
+            class="btn btn-queue-back"
+            href="{{ url_for('dashboard') }}"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,828 @@
+
+{% extends "base.html" %}
+{% block title %}CarePoint AI Assistant{% endblock %}
+
+{% block content %}
+
+<style>
+.ai-page {
+    max-width: 1050px;
+    margin: 20px auto 45px;
+}
+
+.ai-shell {
+    background: rgba(255,255,255,.88);
+    border: 1px solid rgba(16,185,129,.17);
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 18px 55px rgba(15,118,80,.10);
+}
+
+.ai-header {
+    padding: 25px;
+    color: white;
+    background: linear-gradient(120deg,#064e3b,#059669,#34d399);
+}
+
+.ai-header h2 {
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.ai-status {
+    font-size: 13px;
+    opacity: .9;
+}
+
+.ai-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #86efac;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.ai-toolbar {
+    padding: 13px 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e5eee9;
+    background: #f8fffb;
+}
+
+.ai-chat {
+    height: 460px;
+    overflow-y: auto;
+    padding: 22px;
+    background: linear-gradient(145deg,#f8fffb,#f1faf5);
+}
+
+.ai-row {
+    display: flex;
+    margin-bottom: 19px;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.ai-row.user {
+    justify-content: flex-end;
+}
+
+.ai-avatar {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    border-radius: 12px;
+    background: #d1fae5;
+    color: #047857;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+
+.ai-bubble {
+    max-width: 82%;
+    padding: 13px 16px;
+    border-radius: 17px;
+    background: white;
+    color: #243b32;
+    border: 1px solid #e0eee6;
+    box-shadow: 0 4px 14px rgba(0,0,0,.035);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+}
+
+.ai-row.user .ai-bubble {
+    background: #047857;
+    color: white;
+    border-color: #047857;
+    border-bottom-right-radius: 5px;
+}
+
+.ai-row.bot .ai-bubble {
+    border-bottom-left-radius: 5px;
+}
+
+.ai-row.user .ai-avatar {
+    display: none;
+}
+
+.ai-answer-actions {
+    margin-top: 9px;
+    display: flex;
+    gap: 8px;
+}
+
+.ai-mini-btn {
+    border: 1px solid #d7e9df;
+    background: white;
+    color: #047857;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.ai-typing {
+    display: none;
+    padding: 0 22px 15px;
+    color: #047857;
+    font-size: 13px;
+    background: #f1faf5;
+}
+
+.ai-typing span {
+    display: inline-block;
+    animation: aiBlink 1s infinite;
+}
+
+.ai-typing span:nth-child(2) { animation-delay: .2s; }
+.ai-typing span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes aiBlink {
+    0%, 80%, 100% { opacity: .2; }
+    40% { opacity: 1; }
+}
+
+.ai-suggestions {
+    padding: 15px 20px 5px;
+    background: white;
+}
+
+.ai-suggestions button {
+    border: 1px solid #ccebdd;
+    background: #f0fdf4;
+    color: #047857;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin: 4px;
+}
+
+.ai-input-area {
+    padding: 18px;
+    background: white;
+    border-top: 1px solid #e5eee9;
+}
+
+.ai-input-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    padding: 9px;
+    border: 1px solid #b9dfca;
+    border-radius: 17px;
+    background: #fbfffc;
+}
+
+.ai-input-box textarea {
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    flex: 1;
+    min-height: 43px;
+    max-height: 120px;
+    padding: 10px;
+}
+
+.ai-icon-btn {
+    border: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #e7f8ee;
+    color: #047857;
+    font-size: 18px;
+}
+
+.ai-send-btn {
+    background: #047857;
+    color: white;
+}
+
+.ai-send-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.ai-disclaimer {
+    font-size: 12px;
+    color: #718078;
+    text-align: center;
+    margin-top: 12px;
+}
+
+.ai-specialty {
+    margin-top: 10px;
+    padding: 11px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #065f46;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .ai-chat { height: 430px; padding: 14px; }
+    .ai-bubble { max-width: 90%; font-size: 14px; }
+    .ai-header { padding: 20px; }
+}
+</style>
+
+<div class="ai-page">
+    <div class="ai-shell">
+
+        <div class="ai-header">
+            <h2>✦ CarePoint AI Assistant</h2>
+            <div class="ai-status">
+                <span class="ai-status-dot"></span>
+                Gemini AI · Multilingual Health Assistant
+            </div>
+            <p class="mb-0 mt-3 small">
+                Ask your health questions in English, Hindi or Odia.
+            </p>
+        </div>
+
+        <div class="ai-toolbar">
+            <div>
+                <strong class="text-success">AI Health Chat</strong>
+                <div class="small text-secondary">Your conversation stays in this page.</div>
+            </div>
+
+            <button type="button" class="btn btn-sm btn-outline-danger"
+                    id="clearChat">
+                Clear Chat
+            </button>
+        </div>
+
+        <div class="ai-chat" id="chatBox" aria-live="polite">
+            <div class="ai-row bot">
+                <div class="ai-avatar">AI</div>
+                <div class="ai-bubble">
+                    Namaste! Welcome to CarePoint AI.
+
+                    You can ask me general health and wellness questions in English, Hindi or Odia. How can I help you today?
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-typing" id="typingIndicator">
+            CarePoint AI is thinking
+            <span>●</span><span>●</span><span>●</span>
+        </div>
+
+        <div class="ai-suggestions">
+            <strong class="small text-secondary">Try asking:</strong>
+            <div class="mt-2">
+                <button type="button" class="suggestion">
+                    What causes fever?
+                </button>
+                <button type="button" class="suggestion">
+                    How can I improve my sleep?
+                </button>
+                <button type="button" class="suggestion">
+                    ମୁଣ୍ଡ ବିନ୍ଧିବାର କାରଣ କ'ଣ?
+                </button>
+                <button type="button" class="suggestion">
+                    सिर दर्द के सामान्य कारण क्या हैं?
+                </button>
+            </div>
+        </div>
+
+        <div class="ai-input-area">
+            <div class="mb-2 d-flex align-items-center gap-2 flex-wrap">
+                <label for="voiceLanguage" class="small text-secondary">
+                    Voice input language:
+                </label>
+                <select id="voiceLanguage"
+                        class="form-select form-select-sm"
+                        style="width:auto">
+                    <option value="en-IN">English</option>
+                    <option value="hi-IN">Hindi</option>
+                    <option value="or-IN">Odia</option>
+                </select>
+            </div>
+
+            <form id="chatForm">
+                <div class="ai-input-box">
+                    <textarea id="messageInput"
+                              placeholder="Type your health question..."
+                              rows="1"
+                              maxlength="1000"
+                              required></textarea>
+
+                    <button type="button" class="ai-icon-btn"
+                            id="micButton" title="Speak your question">
+                        🎤
+                    </button>
+
+                    <button type="submit"
+                            class="ai-icon-btn ai-send-btn"
+                            id="sendButton" title="Send message">
+                        ➤
+                    </button>
+                </div>
+            </form>
+
+            <div class="ai-disclaimer">
+                AI provides general health information only. It does not replace a qualified doctor.
+                For emergencies, seek immediate medical help.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-3">
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-outline-success rounded-pill px-4">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const typingIndicator = document.getElementById("typingIndicator");
+    const micButton = document.getElementById("micButton");
+    const clearChatButton = document.getElementById("clearChat");
+    const voiceLanguage = document.getElementById("voiceLanguage");
+
+    const assistantUrl = "{{ url_for('health_assistant') }}";
+    const chatHistoryUrl = "{{ url_for('health_assistant_history') }}";
+
+    const welcomeMessage =
+        "Namaste! Welcome to CarePoint AI.\n\n" +
+        "You can ask me general health and wellness questions in English, Hindi or Odia. " +
+        "How can I help you today?";
+
+    let conversation = [];
+    let isWaiting = false;
+    let recognition = null;
+    let isListening = false;
+
+    // ================= CHAT DISPLAY =================
+
+    function scrollChat() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addMessage(text, sender, specialty = null, shouldScroll = true) {
+        const row = document.createElement("div");
+        row.className = "ai-row " + (sender === "user" ? "user" : "bot");
+
+        if (sender === "bot") {
+            const avatar = document.createElement("div");
+            avatar.className = "ai-avatar";
+            avatar.textContent = "AI";
+            row.appendChild(avatar);
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.style.maxWidth = "85%";
+
+        const bubble = document.createElement("div");
+        bubble.className = "ai-bubble";
+        bubble.textContent = text;
+        wrapper.appendChild(bubble);
+
+        if (sender === "bot") {
+            const actions = document.createElement("div");
+            actions.className = "ai-answer-actions";
+
+            const speakButton = document.createElement("button");
+            speakButton.className = "ai-mini-btn";
+            speakButton.type = "button";
+            speakButton.textContent = "🔊 Listen";
+
+            speakButton.addEventListener("click", function () {
+                speakAnswer(text);
+            });
+
+            actions.appendChild(speakButton);
+            wrapper.appendChild(actions);
+
+            if (specialty) {
+                const note = document.createElement("div");
+                note.className = "ai-specialty";
+                note.textContent =
+                    "Possible doctor specialty to consider: " +
+                    specialty +
+                    ". This is general guidance, not a diagnosis.";
+
+                wrapper.appendChild(note);
+            }
+        }
+
+        row.appendChild(wrapper);
+        chatBox.appendChild(row);
+
+        if (shouldScroll) {
+            scrollChat();
+        }
+    }
+
+    function renderChatHistory() {
+        chatBox.replaceChildren();
+
+        if (conversation.length === 0) {
+            addMessage(welcomeMessage, "bot", null, false);
+            return;
+        }
+
+        conversation.forEach(function (item) {
+            addMessage(
+                item.text,
+                item.role === "user" ? "user" : "bot",
+                null,
+                false
+            );
+        });
+
+        scrollChat();
+    }
+
+    // ================= LOAD CHAT FROM MYSQL =================
+
+    async function loadChatHistory() {
+        try {
+            const response = await fetch(chatHistoryUrl, {
+                method: "GET",
+                credentials: "same-origin"
+            });
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error("Invalid response while loading chat history.");
+            }
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load chat history."
+                );
+            }
+
+            conversation = Array.isArray(data.history)
+                ? data.history.filter(function (item) {
+                    return (
+                        item &&
+                        ["user", "model"].includes(item.role) &&
+                        typeof item.text === "string"
+                    );
+                }).slice(-30)
+                : [];
+
+            renderChatHistory();
+
+        } catch (error) {
+            console.error("Chat history loading error:", error);
+            conversation = [];
+            renderChatHistory();
+
+            addMessage(
+                "⚠️ Chat history could not be loaded. You can still try sending a new question.",
+                "bot"
+            );
+        }
+    }
+
+    // ================= SAVE CHAT TO MYSQL =================
+
+    async function saveChatToDatabase(userMessage, assistantMessage) {
+        const response = await fetch(chatHistoryUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                messages: [
+                    {
+                        role: "user",
+                        text: userMessage
+                    },
+                    {
+                        role: "model",
+                        text: assistantMessage
+                    }
+                ]
+            })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error("Invalid response while saving chat history.");
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to save chat history."
+            );
+        }
+    }
+
+    // ================= SEND MESSAGE TO AI =================
+
+    async function sendMessage(message) {
+        message = message.trim();
+
+        if (!message || isWaiting) {
+            return;
+        }
+
+        if (message.length > 1000) {
+            alert("Please keep your question under 1000 characters.");
+            return;
+        }
+
+        isWaiting = true;
+        sendButton.disabled = true;
+        typingIndicator.style.display = "block";
+
+        // Keep only previous messages as context for the AI.
+        const previousHistory = conversation.slice(-8);
+
+        addMessage(message, "user");
+
+        conversation.push({
+            role: "user",
+            text: message
+        });
+
+        messageInput.value = "";
+
+        try {
+            const response = await fetch(assistantUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    message: message,
+                    history: previousHistory
+                })
+            });
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error("Invalid server response. Please try again.");
+            }
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.answer || data.message ||
+                    "Unable to get an AI response."
+                );
+            }
+
+            const answer = data.answer || "No response received.";
+
+            addMessage(answer, "bot", data.specialty || null);
+
+            conversation.push({
+                role: "model",
+                text: answer
+            });
+
+            conversation = conversation.slice(-30);
+
+            // Save the successful question and answer in MySQL.
+            try {
+                await saveChatToDatabase(message, answer);
+            } catch (saveError) {
+                console.error("MySQL chat save error:", saveError);
+
+                addMessage(
+                    "⚠️ Your AI response was received, but it could not be saved to chat history. Please check the database connection.",
+                    "bot"
+                );
+            }
+
+        } catch (error) {
+            console.error("CarePoint AI error:", error);
+
+            addMessage(
+                "Sorry, I could not get a response.\n" +
+                error.message +
+                "\nPlease try again.",
+                "bot"
+            );
+
+            // Remove the failed question from the conversation context.
+            if (
+                conversation.length > 0 &&
+                conversation[conversation.length - 1].role === "user"
+            ) {
+                conversation.pop();
+            }
+
+        } finally {
+            typingIndicator.style.display = "none";
+            sendButton.disabled = false;
+            isWaiting = false;
+            messageInput.focus();
+        }
+    }
+
+    // ================= FORM AND SUGGESTION EVENTS =================
+
+    chatForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendMessage(messageInput.value);
+    });
+
+    document.querySelectorAll(".suggestion").forEach(function (button) {
+        button.addEventListener("click", function () {
+            sendMessage(this.textContent.trim());
+        });
+    });
+
+    messageInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            chatForm.requestSubmit();
+        }
+    });
+
+    // ================= CLEAR MYSQL CHAT HISTORY =================
+
+    clearChatButton.addEventListener("click", async function () {
+        if (isWaiting) {
+            alert("Please wait until the AI finishes responding.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to permanently clear your chat history?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        clearChatButton.disabled = true;
+
+        try {
+            const response = await fetch(chatHistoryUrl, {
+                method: "DELETE",
+                credentials: "same-origin"
+            });
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error("Invalid response while clearing chat history.");
+            }
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to clear chat history."
+                );
+            }
+
+            conversation = [];
+            chatBox.replaceChildren();
+            addMessage(welcomeMessage, "bot");
+
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+
+        } catch (error) {
+            console.error("Clear chat error:", error);
+            alert("Could not clear chat history: " + error.message);
+
+        } finally {
+            clearChatButton.disabled = false;
+        }
+    });
+
+    // ================= TEXT TO SPEECH =================
+
+    function speakAnswer(text) {
+        if (!("speechSynthesis" in window)) {
+            alert("Speech output is not supported in this browser.");
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+
+        if (/[\u0B00-\u0B7F]/.test(text)) {
+            utterance.lang = "or-IN";
+        } else if (/[\u0900-\u097F]/.test(text)) {
+            utterance.lang = "hi-IN";
+        } else {
+            utterance.lang = "en-IN";
+        }
+
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // ================= VOICE INPUT =================
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = function () {
+            isListening = true;
+
+            micButton.textContent = "🔴";
+            micButton.title = "Listening... Speak now";
+            micButton.style.background = "#fee2e2";
+            micButton.style.color = "#dc2626";
+        };
+
+        recognition.onresult = function (event) {
+            const spokenText = event.results[0][0].transcript;
+
+            messageInput.value = spokenText;
+            messageInput.focus();
+
+            if (spokenText.trim()) {
+                sendMessage(spokenText);
+            }
+        };
+
+        recognition.onerror = function (event) {
+            console.error("Voice recognition error:", event.error);
+
+            if (event.error === "not-allowed") {
+                alert("Please allow microphone permission in your browser.");
+            } else if (event.error === "no-speech") {
+                alert("No speech detected. Please try again.");
+            } else if (event.error !== "aborted") {
+                alert("Voice input error: " + event.error);
+            }
+        };
+
+        recognition.onend = function () {
+            isListening = false;
+
+            micButton.textContent = "🎤";
+            micButton.title = "Speak your question";
+            micButton.style.background = "";
+            micButton.style.color = "";
+        };
+
+        micButton.addEventListener("click", function () {
+            if (isWaiting) {
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+
+            recognition.lang = voiceLanguage.value;
+
+            try {
+                recognition.start();
+            } catch (error) {
+                console.error("Microphone start error:", error);
+            }
+        });
+
+    } else {
+        micButton.addEventListener("click", function () {
+            alert(
+                "Voice input is not supported in this browser. " +
+                "Please use an updated Google Chrome browser."
+            );
+        });
+    }
+
+    // ================= INITIALIZE PAGE =================
+
+    loadChatHistory();
+</script>
+
+{% endblock %}

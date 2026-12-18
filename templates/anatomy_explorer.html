@@ -1,0 +1,810 @@
+
+{% extends "base.html" %}
+{% block title %}CarePoint | 3D Anatomy Explorer{% endblock %}
+{% block content %}
+
+<style>
+.anatomy-page {
+    --ink:#173b35;
+    --muted:#71847d;
+    --green:#16866c;
+    color:var(--ink);
+    padding:12px 0 35px;
+}
+.ae-hero {
+    padding:25px;
+    border-radius:24px;
+    color:white;
+    background:linear-gradient(120deg,#102f2b,#176d58);
+    margin-bottom:18px;
+}
+.ae-hero h1 {font-weight:850;margin:8px 0;}
+.ae-hero p {color:#d7eee5;margin:0;}
+.ae-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);
+    gap:17px;
+}
+.ae-stage,.ae-panel {
+    background:white;
+    border:1px solid #e2eee8;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(20,67,54,.06);
+    overflow:hidden;
+}
+.ae-stage-head {
+    padding:15px 18px;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    border-bottom:1px solid #edf3ef;
+}
+#aeCanvasWrap {
+    height:590px;
+    position:relative;
+    background:radial-gradient(ellipse at center,#f8fffb,#e7f2eb);
+    overflow:hidden;
+}
+#aeCanvasWrap canvas {
+    display:block;
+    width:100%;
+    height:100%;
+    touch-action:none;
+}
+.ae-status {
+    position:absolute;
+    top:13px;
+    left:13px;
+    right:13px;
+    padding:10px 13px;
+    border-radius:11px;
+    background:rgba(255,255,255,.9);
+    color:#526c60;
+    font-size:12px;
+    z-index:2;
+}
+.ae-controls {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:13px;
+    border-top:1px solid #edf3ef;
+}
+.ae-btn {
+    border:1px solid #dceae2;
+    background:white;
+    color:#275448;
+    border-radius:11px;
+    padding:9px 12px;
+    font-size:12px;
+    font-weight:750;
+}
+.ae-btn.active,.ae-btn:hover {
+    background:#e3f6ed;
+    border-color:#8bcfb0;
+    color:#0b6c50;
+}
+.ae-btn.primary {
+    background:#176e59;
+    color:white;
+    border-color:#176e59;
+}
+.ae-side {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+.ae-panel {padding:17px;}
+.ae-panel h3 {
+    font-size:16px;
+    font-weight:850;
+    margin:0 0 7px;
+}
+.ae-muted {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+}
+.ae-organ-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:7px;
+    margin-top:13px;
+}
+.ae-organ {
+    border:1px solid #e2eee8;
+    background:#fbfdfc;
+    border-radius:10px;
+    padding:10px;
+    text-align:left;
+    color:#31574b;
+    font-size:12px;
+    font-weight:750;
+}
+.ae-organ.active {
+    background:#e3f6ed;
+    border-color:#70bd98;
+}
+.ae-organ-info {
+    background:#f1f8f4;
+    border-radius:13px;
+    padding:13px;
+    margin-top:13px;
+    min-height:95px;
+}
+.ae-organ-info h4 {font-weight:850;font-size:15px;}
+.ae-organ-info p {font-size:12px;color:#60766d;line-height:1.6;}
+.ae-layer {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:9px 0;
+    border-bottom:1px solid #edf3ef;
+    font-size:13px;
+}
+.ae-layer input {width:17px;height:17px;accent-color:#16866c;}
+.ae-warning {
+    background:#fff8e8;
+    border:1px solid #f1e1b9;
+    padding:12px;
+    border-radius:13px;
+    color:#79643c;
+    font-size:11px;
+    line-height:1.6;
+}
+.ae-credit {font-size:10px;color:#87958e;line-height:1.6;}
+@media(max-width:900px) {
+    .ae-layout {grid-template-columns:1fr;}
+    #aeCanvasWrap {height:480px;}
+}
+@media(max-width:520px) {
+    #aeCanvasWrap {height:410px;}
+    .ae-hero {padding:19px;}
+}
+</style>
+
+<div class="anatomy-page">
+
+    <section class="ae-hero">
+        <div style="font-size:11px;letter-spacing:2px;color:#a8e6d0;font-weight:800;">
+            CAREPOINT · ADVANCED ANATOMY LAB
+        </div>
+        <h1>3D Human Anatomy Explorer</h1>
+        <p>Explore a realistic human anatomical model, examine internal organs and learn about body structures.</p>
+    </section>
+
+    <div class="ae-layout">
+
+        <section class="ae-stage">
+
+            <div class="ae-stage-head">
+                <strong>Realistic 3D Human Model</strong>
+                <span class="ae-muted">Drag to rotate · Scroll to zoom</span>
+            </div>
+
+            <div id="aeCanvasWrap">
+                <div class="ae-status" id="aeStatus">
+                    Loading realistic 3D anatomy model...
+                </div>
+            </div>
+
+            <div class="ae-controls">
+                <button class="ae-btn active" id="aeSkinMode">Skin Mode</button>
+                <button class="ae-btn" id="aeTransparentMode">Transparent Mode</button>
+                <button class="ae-btn" id="aeFront">Front View</button>
+                <button class="ae-btn" id="aeBack">Back View</button>
+                <button class="ae-btn" id="aeReset">Reset</button>
+                <button class="ae-btn" id="aeZoomIn">＋ Zoom</button>
+                <button class="ae-btn" id="aeZoomOut">－ Zoom</button>
+            </div>
+
+        </section>
+
+        <aside class="ae-side">
+
+            <section class="ae-panel">
+                <h3>Model Settings</h3>
+
+                <div class="ae-muted">Choose anatomical model</div>
+
+                <select id="aeSex" class="form-select form-select-sm mt-2">
+                    <option value="male">Male Anatomy</option>
+                    <option value="female">Female Anatomy</option>
+                </select>
+
+                <div class="ae-muted mt-3">Display mode</div>
+
+                <div class="ae-muted mt-1">
+                    Skin Mode displays the outer body. Transparent Mode reveals internal structures.
+                </div>
+
+                <div class="mt-3">
+                    <label class="ae-layer">
+                        <span>Skin</span>
+                        <input type="checkbox" id="layerSkin" checked>
+                    </label>
+                    <label class="ae-layer">
+                        <span>Skeleton</span>
+                        <input type="checkbox" id="layerSkeleton">
+                    </label>
+                    <label class="ae-layer">
+                        <span>Muscles</span>
+                        <input type="checkbox" id="layerMuscles">
+                    </label>
+                    <label class="ae-layer">
+                        <span>Organs</span>
+                        <input type="checkbox" id="layerOrgans">
+                    </label>
+                    <label class="ae-layer">
+                        <span>Vessels</span>
+                        <input type="checkbox" id="layerVessels">
+                    </label>
+                    <label class="ae-layer">
+                        <span>Nerves</span>
+                        <input type="checkbox" id="layerNerves">
+                    </label>
+                </div>
+            </section>
+
+            <section class="ae-panel">
+                <h3>Explore Organs</h3>
+                <div class="ae-muted">Select an organ to highlight its anatomical structure.</div>
+
+                <div class="ae-organ-grid">
+                    <button class="ae-organ" data-organ="brain">Brain</button>
+                    <button class="ae-organ" data-organ="heart">Heart</button>
+                    <button class="ae-organ" data-organ="lung_l">Left Lung</button>
+                    <button class="ae-organ" data-organ="lung_r">Right Lung</button>
+                    <button class="ae-organ" data-organ="liver">Liver</button>
+                    <button class="ae-organ" data-organ="stomach">Stomach</button>
+                    <button class="ae-organ" data-organ="kidney_l">Left Kidney</button>
+                    <button class="ae-organ" data-organ="kidney_r">Right Kidney</button>
+                    <button class="ae-organ" data-organ="spine_lumbar">Spine</button>
+                    <button class="ae-organ" data-organ="intestines">Intestines</button>
+                </div>
+
+                <div class="ae-organ-info">
+                    <h4 id="aeInfoTitle">Select an organ</h4>
+                    <p id="aeInfoText">
+                        Choose an organ to see its name and educational information.
+                    </p>
+                </div>
+            </section>
+
+            <section class="ae-panel">
+                <h3>How to use</h3>
+                <div class="ae-muted">
+                    • Drag mouse to rotate the model.<br>
+                    • Scroll to zoom in or out.<br>
+                    • Select Skin or Transparent mode.<br>
+                    • Enable or disable anatomical layers.<br>
+                    • Select an organ to highlight it.
+                </div>
+            </section>
+
+            <div class="ae-warning">
+                <strong>Medical disclaimer:</strong>
+                This is an educational anatomy model, not a patient scan or diagnostic tool. It must not be used to identify diseases or make treatment decisions.
+            </div>
+
+            <div class="ae-credit">
+                Model credit: Open Anatomy 3D, adapted from BodyParts3D, Human Reference Atlas and MakeHuman.
+                Models licensed under CC BY 4.0.
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">License details</a>.
+            </div>
+
+        </aside>
+    </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+import { GLTFLoader } from
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+
+import { MeshoptDecoder } from
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js";
+
+
+const wrap = document.getElementById("aeCanvasWrap");
+const statusBox = document.getElementById("aeStatus");
+
+let model = null;
+let selectedOrgan = null;
+let mode = "skin";
+let sex = "male";
+let modelDistance = 4.5;
+let modelCenter = new THREE.Vector3(0, 0.85, 0);
+let currentRotation = 0;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#eaf5ef");
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+camera.position.set(0, 1.0, 4.5);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x81998c, 2));
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
+keyLight.position.set(4, 7, 6);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xd5f7e8, 1.5);
+fillLight.position.set(-5, 3, -4);
+scene.add(fillLight);
+
+const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(1.5, 64),
+    new THREE.MeshBasicMaterial({
+        color: 0xd5e9dc,
+        transparent: true,
+        opacity: 0.6
+    })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
+scene.add(floor);
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+
+const CDN =
+    "https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/";
+
+const SYSTEMS = [
+    "skin",
+    "skeleton",
+    "muscles",
+    "organs",
+    "vessels",
+    "nerves"
+];
+
+const organInfo = {
+    brain: ["Brain", "The brain coordinates movement, senses, memory and many automatic body functions."],
+    heart: ["Heart", "The heart pumps blood throughout the body."],
+    lung_l: ["Left Lung", "The left lung exchanges oxygen and carbon dioxide during breathing."],
+    lung_r: ["Right Lung", "The right lung exchanges oxygen and carbon dioxide during breathing."],
+    liver: ["Liver", "The liver processes nutrients, produces bile and performs many metabolic functions."],
+    stomach: ["Stomach", "The stomach stores and mixes food with digestive juices."],
+    kidney_l: ["Left Kidney", "The left kidney filters blood and helps regulate body fluid balance."],
+    kidney_r: ["Right Kidney", "The right kidney filters blood and helps regulate body fluid balance."],
+    spine_lumbar: ["Spine", "The spine supports the body and protects the spinal cord."],
+    intestines: ["Intestines", "The intestines absorb nutrients and water and move waste through the digestive tract."]
+};
+
+function getSystem(name) {
+    if (!model) return null;
+    return model.getObjectByName(name);
+}
+
+function setLayer(name, visible) {
+    const group = getSystem(name);
+    if (group) group.visible = visible;
+}
+
+function setSkinOpacity(opacity) {
+    const skinGroup = getSystem("skin");
+    if (!skinGroup) return;
+
+    skinGroup.traverse(object => {
+        if (!object.isMesh) return;
+
+        if (!object.userData.originalMaterials) {
+            const mats = Array.isArray(object.material)
+                ? object.material
+                : [object.material];
+
+            object.userData.originalMaterials = mats.map(mat => mat.clone());
+            object.material = Array.isArray(object.material)
+                ? object.userData.originalMaterials
+                : object.userData.originalMaterials[0];
+        }
+
+        const mats = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+
+        mats.forEach(mat => {
+            mat.transparent = opacity < 1;
+            mat.opacity = opacity;
+            mat.depthWrite = opacity >= 1;
+            mat.needsUpdate = true;
+        });
+    });
+}
+
+function applyMode() {
+    if (!model) return;
+
+    const skin = document.getElementById("layerSkin").checked;
+    const skeleton = document.getElementById("layerSkeleton").checked;
+    const muscles = document.getElementById("layerMuscles").checked;
+    const organs = document.getElementById("layerOrgans").checked;
+    const vessels = document.getElementById("layerVessels").checked;
+    const nerves = document.getElementById("layerNerves").checked;
+
+    setLayer("skin", skin);
+    setLayer("skeleton", skeleton);
+    setLayer("muscles", muscles);
+    setLayer("organs", organs);
+    setLayer("vessels", vessels);
+    setLayer("nerves", nerves);
+
+    setSkinOpacity(mode === "transparent" && skin ? 0.16 : 1);
+
+    document.getElementById("aeSkinMode")
+        .classList.toggle("active", mode === "skin");
+
+    document.getElementById("aeTransparentMode")
+        .classList.toggle("active", mode === "transparent");
+}
+
+function setMode(nextMode) {
+    mode = nextMode;
+
+    if (mode === "skin") {
+        document.getElementById("layerSkin").checked = true;
+        document.getElementById("layerSkeleton").checked = false;
+        document.getElementById("layerMuscles").checked = false;
+        document.getElementById("layerOrgans").checked = false;
+        document.getElementById("layerVessels").checked = false;
+        document.getElementById("layerNerves").checked = false;
+    } else {
+        document.getElementById("layerSkin").checked = true;
+        document.getElementById("layerSkeleton").checked = true;
+        document.getElementById("layerMuscles").checked = true;
+        document.getElementById("layerOrgans").checked = true;
+        document.getElementById("layerVessels").checked = false;
+        document.getElementById("layerNerves").checked = false;
+    }
+
+    applyMode();
+}
+
+function findOrgan(key) {
+    if (!model) return [];
+
+    const found = [];
+
+    model.traverse(object => {
+        if (!object.isMesh) return;
+
+        const name = object.name.toLowerCase();
+        const target = key.toLowerCase();
+
+        if (
+            name === target ||
+            name.startsWith(target + ".") ||
+            name.startsWith(target + "_")
+        ) {
+            found.push(object);
+        }
+    });
+
+    return found;
+}
+
+function clearHighlight() {
+    if (!model) return;
+
+    model.traverse(object => {
+        if (!object.isMesh || !object.userData.originalEmissive) return;
+
+        const mats = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+
+        mats.forEach((mat, index) => {
+            const original = object.userData.originalEmissive[index];
+            if (original) mat.emissive.copy(original.color);
+            if (original) mat.emissiveIntensity = original.intensity;
+        });
+    });
+}
+
+function selectOrgan(key) {
+    if (!model) return;
+
+    clearHighlight();
+    selectedOrgan = key;
+
+    const meshes = findOrgan(key);
+
+    meshes.forEach(mesh => {
+        const mats = Array.isArray(mesh.material)
+            ? mesh.material
+            : [mesh.material];
+
+        if (!mesh.userData.originalEmissive) {
+            mesh.userData.originalEmissive = mats.map(mat => ({
+                color: mat.emissive ? mat.emissive.clone() : new THREE.Color(0),
+                intensity: mat.emissiveIntensity || 0
+            }));
+        }
+
+        mats.forEach(mat => {
+            if (mat.emissive) {
+                mat.emissive.set("#ff3030");
+                mat.emissiveIntensity = 0.75;
+            }
+        });
+    });
+
+    const info = organInfo[key] || [
+        key.replaceAll("_", " "),
+        "This anatomical structure is part of the educational 3D reference model."
+    ];
+
+    document.getElementById("aeInfoTitle").textContent = info[0];
+
+    document.getElementById("aeInfoText").textContent =
+        meshes.length
+            ? info[1]
+            : info[1] + " The exact structure name was not found in this model.";
+
+    document.querySelectorAll(".ae-organ").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.organ === key
+        );
+    });
+
+    // Automatically reveal the organ layer when an organ is selected.
+    document.getElementById("layerOrgans").checked = true;
+
+    if (mode === "skin") {
+        setMode("transparent");
+    } else {
+        applyMode();
+    }
+}
+
+function fitModel() {
+    if (!model) return;
+
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    modelCenter = box.getCenter(new THREE.Vector3());
+
+    const maxDim = Math.max(size.x, size.y, size.z);
+    modelDistance = maxDim * 2.25;
+
+    camera.position.set(
+        modelCenter.x,
+        modelCenter.y,
+        modelCenter.z + modelDistance
+    );
+
+    camera.lookAt(modelCenter);
+}
+
+async function loadModel(nextSex) {
+    statusBox.style.display = "block";
+    statusBox.textContent = "Loading realistic " + nextSex + " anatomy model...";
+
+    if (model) {
+        scene.remove(model);
+        model = null;
+    }
+
+    selectedOrgan = null;
+    sex = nextSex;
+
+    try {
+        const gltf = await loader.loadAsync(
+            CDN + "anatomy-" + sex + ".glb"
+        );
+
+        model = gltf.scene;
+        scene.add(model);
+
+        model.traverse(object => {
+            if (object.isMesh) {
+                object.castShadow = true;
+                object.receiveShadow = true;
+            }
+        });
+
+        fitModel();
+        setMode("skin");
+
+        document.getElementById("aeInfoTitle").textContent =
+            "Select an organ";
+
+        document.getElementById("aeInfoText").textContent =
+            "Choose an anatomical structure to explore its location and function.";
+
+        statusBox.textContent = "Realistic 3D model loaded successfully.";
+        setTimeout(() => statusBox.style.display = "none", 2500);
+
+    } catch (error) {
+        console.error("Anatomy model loading error:", error);
+
+        statusBox.style.display = "block";
+        statusBox.textContent =
+            "Model could not load. Check your internet connection and reload the page.";
+    }
+}
+
+// Organ selection
+document.querySelectorAll(".ae-organ").forEach(button => {
+    button.addEventListener("click", () => {
+        selectOrgan(button.dataset.organ);
+    });
+});
+
+// Display modes
+document.getElementById("aeSkinMode").addEventListener("click", () => {
+    setMode("skin");
+});
+
+document.getElementById("aeTransparentMode").addEventListener("click", () => {
+    setMode("transparent");
+});
+
+// Layer controls
+[
+    "layerSkin",
+    "layerSkeleton",
+    "layerMuscles",
+    "layerOrgans",
+    "layerVessels",
+    "layerNerves"
+].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+        applyMode();
+    });
+});
+
+// Model selection
+document.getElementById("aeSex").addEventListener("change", event => {
+    loadModel(event.target.value);
+});
+
+// Front/back
+function setView(back) {
+    if (!model) return;
+
+    model.rotation.y = back ? Math.PI : 0;
+    currentRotation = model.rotation.y;
+
+    document.getElementById("aeFront").classList.toggle("active", !back);
+    document.getElementById("aeBack").classList.toggle("active", back);
+}
+
+document.getElementById("aeFront").addEventListener("click", () => setView(false));
+document.getElementById("aeBack").addEventListener("click", () => setView(true));
+
+document.getElementById("aeReset").addEventListener("click", () => {
+    if (!model) return;
+    model.rotation.set(0, 0, 0);
+    camera.position.set(
+        modelCenter.x,
+        modelCenter.y,
+        modelCenter.z + modelDistance
+    );
+    camera.lookAt(modelCenter);
+    currentRotation = 0;
+    document.getElementById("aeFront").classList.add("active");
+    document.getElementById("aeBack").classList.remove("active");
+});
+
+document.getElementById("aeZoomIn").addEventListener("click", () => {
+    const offset = camera.position.clone().sub(modelCenter);
+    offset.multiplyScalar(0.85);
+    camera.position.copy(modelCenter).add(offset);
+});
+
+document.getElementById("aeZoomOut").addEventListener("click", () => {
+    const offset = camera.position.clone().sub(modelCenter);
+    offset.multiplyScalar(1.15);
+    camera.position.copy(modelCenter).add(offset);
+});
+
+// Mouse and touch rotation
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.style.cursor = "grab";
+
+renderer.domElement.addEventListener("pointerdown", event => {
+    dragging = true;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    renderer.domElement.setPointerCapture(event.pointerId);
+    renderer.domElement.style.cursor = "grabbing";
+});
+
+renderer.domElement.addEventListener("pointermove", event => {
+    if (!dragging || !model) return;
+
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+
+    lastX = event.clientX;
+    lastY = event.clientY;
+
+    model.rotation.y += dx * 0.008;
+    model.rotation.x = THREE.MathUtils.clamp(
+        model.rotation.x + dy * 0.004,
+        -0.45,
+        0.45
+    );
+});
+
+function stopDragging() {
+    dragging = false;
+    renderer.domElement.style.cursor = "grab";
+}
+
+renderer.domElement.addEventListener("pointerup", stopDragging);
+renderer.domElement.addEventListener("pointercancel", stopDragging);
+
+renderer.domElement.addEventListener("wheel", event => {
+    event.preventDefault();
+
+    const factor = event.deltaY > 0 ? 1.08 : 0.92;
+    const offset = camera.position.clone().sub(modelCenter);
+
+    offset.multiplyScalar(factor);
+
+    const minDistance = modelDistance * 0.45;
+    const maxDistance = modelDistance * 3;
+
+    offset.clampLength(minDistance, maxDistance);
+
+    camera.position.copy(modelCenter).add(offset);
+}, { passive: false });
+
+// Resize
+function resize() {
+    const width = wrap.clientWidth;
+    const height = wrap.clientHeight;
+
+    if (!width || !height) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height, false);
+}
+
+new ResizeObserver(resize).observe(wrap);
+resize();
+
+// Render
+function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+}
+animate();
+
+// Start
+loadModel("male");
+
+</script>
+
+{% endblock %}

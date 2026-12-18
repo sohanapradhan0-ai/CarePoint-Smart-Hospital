@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}CarePoint | Book Appointment{% endblock %}
+{% block content %}
+
+<style>
+.cp-book-page{--ink:#173b35;--muted:#71847e;--green:#087f68;--mint:#e8f5f0;color:var(--ink);padding:12px 0 42px}
+.cp-book-hero{background:linear-gradient(125deg,#103e35,#087f68);color:#fff;border-radius:24px;padding:28px 30px;margin-bottom:26px;box-shadow:0 14px 35px rgba(13,75,62,.14)}
+.cp-book-hero p{color:#d6eee6;margin:7px 0 0}
+.cp-doctor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.cp-doctor-card{height:100%;background:#fff;border:1px solid #e2eee9;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(20,61,52,.06);display:flex;flex-direction:column}
+.cp-doctor-top{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.cp-doctor-photo{width:76px;height:76px;border-radius:18px;object-fit:cover;background:#e8f5f0;border:1px solid #dcece5}
+.cp-doctor-placeholder{width:76px;height:76px;border-radius:18px;background:#e8f5f0;color:#087f68;display:grid;place-items:center;font-size:28px;font-weight:800}
+.cp-doctor-name{font-weight:800;font-size:18px;margin:0 0 5px}
+.cp-doctor-speciality{color:#087f68;font-weight:650;font-size:14px;margin:0}
+.cp-doctor-meta{color:#71847e;font-size:13px;line-height:1.7;margin:5px 0 15px;overflow-wrap:anywhere}
+.cp-doctor-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}
+.cp-btn{border:0;border-radius:11px;padding:10px 14px;font-weight:700;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;cursor:pointer}
+.cp-btn-primary{background:#087f68;color:#fff}
+.cp-btn-light{background:#e8f5f0;color:#08705d}
+.cp-section-title{font-weight:850;margin:28px 0 14px}
+.cp-book-form{background:#fff;border:1px solid #e2eee9;border-radius:22px;padding:24px;box-shadow:0 8px 24px rgba(20,61,52,.05)}
+.cp-book-form label{font-weight:700;margin-bottom:7px}
+.cp-book-form .form-control,.cp-book-form .form-select{border-radius:11px;padding:11px 13px;border-color:#dce8e3}
+.cp-muted{color:#71847e}
+@media(max-width:600px){.cp-book-hero{padding:22px}.cp-book-form{padding:17px}}
+</style>
+
+<div class="cp-book-page">
+    <section class="cp-book-hero">
+        <div class="small fw-bold text-uppercase" style="letter-spacing:2px;color:#a9e7d2">CarePoint • Patient Services</div>
+        <h2 class="fw-bold mb-0 mt-2">Find Your Doctor</h2>
+        <p>Doctor ki profile dekhein, availability check karein aur appointment book karein.</p>
+    </section>
+
+    <h4 class="cp-section-title">Available Doctors</h4>
+    {% if doctors %}
+    <div class="cp-doctor-grid">
+        {% for d in doctors %}
+        <article class="cp-doctor-card">
+            <div class="cp-doctor-top">
+                {% if d.profile_photo %}
+                    <img class="cp-doctor-photo"
+                         src="{{ url_for('static', filename=d.profile_photo) }}"
+                         alt="{{ d.full_name }} profile photo">
+                {% else %}
+                    <div class="cp-doctor-placeholder">
+                        {{ (d.full_name or 'D')[:1]|upper }}
+                    </div>
+                {% endif %}
+                <div>
+                    <h5 class="cp-doctor-name">{{ d.full_name }}</h5>
+                    <p class="cp-doctor-speciality">{{ d.specialization or 'Specialization not added' }}</p>
+                </div>
+            </div>
+
+            <div class="cp-doctor-meta">
+                {% if d.email %}<div>✉ {{ d.email }}</div>{% endif %}
+                {% if d.phone %}<div>☎ {{ d.phone }}</div>{% endif %}
+                <div>CarePoint verified doctor profile</div>
+            </div>
+
+            <div class="cp-doctor-actions">
+                <a class="cp-btn cp-btn-light"
+                   href="{{ url_for('public_doctor_profile', doctor_id=d.id) }}">
+                    View Full Profile
+                </a>
+                <button type="button" class="cp-btn cp-btn-primary"
+                        onclick="selectDoctor({{ d.id }})">
+                    Book Appointment
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info">No doctors are available right now. Please contact the hospital administrator.</div>
+    {% endif %}
+
+    <h4 class="cp-section-title" id="booking-form">Book Your Appointment</h4>
+    <form class="cp-book-form" method="POST" action="{{ url_for('book') }}">
+        <div class="row g-3">
+            <div class="col-12">
+                <label for="doctor_id" class="form-label">Select Doctor</label>
+                <select class="form-select" id="doctor_id" name="doctor_id" required>
+                    <option value="">Choose a doctor</option>
+                    {% for d in doctors %}
+                    <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialization }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="appointment_date" class="form-label">Appointment Date</label>
+                <input class="form-control" type="date" id="appointment_date"
+                       name="appointment_date" min="{{ today }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label for="appointment_time" class="form-label">Appointment Time</label>
+                <select class="form-select" id="appointment_time" name="appointment_time" required>
+                    <option value="">Choose time</option>
+                    {% for tm in ["09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"] %}
+                    <option value="{{ tm }}">{{ tm }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label for="reason" class="form-label">Reason for Visit</label>
+                <textarea class="form-control" id="reason" name="reason" rows="3"
+                          maxlength="500" placeholder="Briefly describe your reason for appointment"></textarea>
+                <div class="form-text cp-muted">Maximum 500 characters.</div>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="cp-btn cp-btn-primary" type="submit">Confirm Appointment</button>
+                <a class="cp-btn cp-btn-light" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function selectDoctor(doctorId) {
+    const doctorSelect = document.getElementById("doctor_id");
+    const bookingForm = document.getElementById("booking-form");
+    if (doctorSelect) {
+        doctorSelect.value = String(doctorId);
+        doctorSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (bookingForm) {
+        bookingForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+</script>
+{% endblock %}

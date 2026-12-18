@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}CarePoint | Doctor Profile{% endblock %}
+{% block content %}
+
+<style>
+.cp-profile-page{--ink:#173b35;--muted:#71847e;--green:#087f68;color:var(--ink);padding:12px 0 40px}
+.cp-profile-shell{max-width:980px;margin:auto}
+.cp-profile-hero{background:linear-gradient(125deg,#103e35,#087f68);color:#fff;border-radius:25px;padding:30px;display:flex;gap:24px;align-items:center;box-shadow:0 14px 35px rgba(13,75,62,.14)}
+.cp-profile-photo{width:142px;height:142px;border-radius:24px;object-fit:cover;border:3px solid rgba(255,255,255,.7);background:#e8f5f0}
+.cp-profile-placeholder{width:142px;height:142px;border-radius:24px;background:#d8f2e8;color:#087f68;display:grid;place-items:center;font-size:52px;font-weight:850}
+.cp-profile-hero p{color:#d6eee6;margin:6px 0 0}
+.cp-profile-card{background:#fff;border:1px solid #e2eee9;border-radius:20px;padding:23px;margin-top:20px;box-shadow:0 8px 24px rgba(20,61,52,.05)}
+.cp-profile-card h4{font-weight:850;margin-bottom:17px}
+.cp-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.cp-info{background:#f5faf7;border:1px solid #e5f0eb;border-radius:14px;padding:15px}
+.cp-info small{display:block;color:#71847e;margin-bottom:5px}
+.cp-info strong{overflow-wrap:anywhere}
+.cp-availability{width:100%;border-collapse:collapse}
+.cp-availability th,.cp-availability td{padding:12px;border-bottom:1px solid #e8efeb;text-align:left}
+.cp-profile-btn{display:inline-flex;padding:11px 16px;border-radius:11px;background:#087f68;color:#fff;text-decoration:none;font-weight:750;margin-top:20px}
+@media(max-width:600px){.cp-profile-hero{padding:22px;flex-direction:column;align-items:flex-start}.cp-profile-photo,.cp-profile-placeholder{width:112px;height:112px}}
+</style>
+
+<div class="cp-profile-page">
+    <div class="cp-profile-shell">
+        <section class="cp-profile-hero">
+            {% if doctor.profile_photo %}
+                <img class="cp-profile-photo"
+                     src="{{ url_for('static', filename=doctor.profile_photo) }}"
+                     alt="{{ doctor.full_name }} profile photo">
+            {% else %}
+                <div class="cp-profile-placeholder">{{ (doctor.full_name or 'D')[:1]|upper }}</div>
+            {% endif %}
+            <div>
+                <div class="small fw-bold text-uppercase mb-2" style="letter-spacing:2px;color:#a9e7d2">CarePoint Doctor Profile</div>
+                <h2 class="fw-bold mb-1">{{ doctor.full_name }}</h2>
+                <p class="mb-0">{{ doctor.specialization or 'Specialization not added' }}</p>
+            </div>
+        </section>
+
+        <section class="cp-profile-card">
+            <h4>Professional Information</h4>
+            <div class="cp-info-grid">
+                <div class="cp-info"><small>Doctor ID</small><strong>#{{ doctor.id }}</strong></div>
+                <div class="cp-info"><small>Specialization</small><strong>{{ doctor.specialization or 'Not provided' }}</strong></div>
+                <div class="cp-info"><small>Email</small><strong>{{ doctor.email or 'Not provided' }}</strong></div>
+                <div class="cp-info"><small>Phone</small><strong>{{ doctor.phone or 'Not provided' }}</strong></div>
+            </div>
+        </section>
+
+        <section class="cp-profile-card">
+            <h4>Availability Schedule</h4>
+            {% if availability %}
+                <div class="table-responsive">
+                    <table class="cp-availability">
+                        <thead><tr><th>Day</th><th>Available From</th><th>Available Until</th><th>Slot Duration</th></tr></thead>
+                        <tbody>
+                        {% for slot in availability %}
+                            <tr>
+                                <td>{{ slot.day_name }}</td>
+                                <td>{{ slot.start_time }}</td>
+                                <td>{{ slot.end_time }}</td>
+                                <td>{{ slot.slot_minutes }} minutes</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Doctor availability has not been added yet. Please contact the hospital for confirmation.</p>
+            {% endif %}
+        </section>
+
+        <a class="cp-profile-btn" href="{{ url_for('book') }}">← Back to Book Appointment</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+{% block title %}Verify OTP | CarePoint{% endblock %}
+{% block content %}
+
+<div class="container py-5" style="max-width:520px;">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-md-5 text-center">
+            <div style="font-size:42px;color:#168b70;">✓</div>
+            <h2 class="fw-bold">Verify Your OTP</h2>
+            <p class="text-muted">
+                Enter the 6-digit OTP sent to your registered email.
+                It expires in 5 minutes.
+            </p>
+
+            <form method="POST">
+                <input type="text" name="otp"
+                       class="form-control form-control-lg text-center mb-4"
+                       placeholder="000000"
+                       inputmode="numeric"
+                       pattern="[0-9]{6}"
+                       maxlength="6"
+                       autocomplete="one-time-code"
+                       required>
+
+                <button type="submit" class="btn btn-success btn-lg w-100">
+                    Verify OTP
+                </button>
+            </form>
+
+            <div class="mt-4">
+                <a href="{{ url_for('forgot_password') }}" class="text-success">
+                    Request a new OTP
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

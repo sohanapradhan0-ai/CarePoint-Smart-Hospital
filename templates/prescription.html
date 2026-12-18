@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <h2>Prescription</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>Appointment ID:</strong> {{ appointment.id }}</p>
+
+            {% if prescription %}
+                <h5>Prescription Details</h5>
+                <p><strong>Diagnosis:</strong> {{ prescription.diagnosis }}</p>
+                <p><strong>Medicines:</strong></p>
+                <div class="border rounded p-3 mb-3">{{ prescription.medicines }}</div>
+                <p><strong>Instructions:</strong></p>
+                <div class="border rounded p-3">{{ prescription.instructions }}</div>
+            {% endif %}
+
+            {% if session.get('role') == 'doctor' %}
+            <hr>
+            <h5>Create / Update Prescription</h5>
+
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Diagnosis</label>
+                    <input type="text" name="diagnosis"
+                           class="form-control"
+                           value="{{ prescription.diagnosis if prescription else '' }}"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Medicines</label>
+                    <textarea name="medicines" class="form-control"
+                              rows="4" required>{{ prescription.medicines if prescription else '' }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Instructions</label>
+                    <textarea name="instructions" class="form-control"
+                              rows="3">{{ prescription.instructions if prescription else '' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Save Prescription
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">
+        Back to Dashboard
+    </a>
+</div>
+{% endblock %}

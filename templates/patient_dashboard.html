@@ -1,0 +1,519 @@
+
+{% extends "base.html" %}
+{% block title %}CarePoint | Health Space{% endblock %}
+{% block content %}
+
+<style>
+/* AURORA HEALTH SPACE */
+
+.aurora {
+    --ink: #203b39;
+    --muted: #829492;
+    --mint: #dff5eb;
+    --green: #168b70;
+    color: var(--ink);
+    padding: 10px 0 30px;
+}
+
+.aurora * {
+    box-sizing: border-box;
+}
+
+.aurora-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px;
+    padding: 35px;
+    min-height: 230px;
+    background: linear-gradient(115deg,#d9f3e8,#e7f4f5 55%,#e9e4ff);
+    margin-bottom: 27px;
+}
+
+.aurora-hero:before {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    right: 100px;
+    top: -130px;
+}
+
+.aurora-hero:after {
+    content: "✚";
+    position: absolute;
+    right: 45px;
+    bottom: -55px;
+    font-size: 210px;
+    color: rgba(22,139,112,.09);
+    transform: rotate(-15deg);
+}
+
+.aurora-kicker {
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #168b70;
+}
+
+.aurora-hero h2 {
+    font-size: clamp(27px,4vw,39px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 13px 0 8px;
+    color: #193d38;
+}
+
+.aurora-hero p {
+    color: #68817b;
+    max-width: 440px;
+    margin-bottom: 20px;
+}
+
+.aurora-hero .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.65);
+    color: #167e66;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,.8);
+    position: relative;
+    z-index: 1;
+}
+
+.aurora-stats {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.aurora-stat {
+    padding: 21px;
+    background: #fff;
+    border: 1px solid #edf2ef;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(34,75,60,.045);
+    transition: .25s;
+}
+
+.aurora-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(34,75,60,.09);
+}
+
+.aurora-stat .stat-icon {
+    height: 43px;
+    width: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+.aurora-stat small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.aurora-stat h3 {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 5px 0 0;
+}
+
+.aurora-section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 19px;
+}
+
+.aurora-section-title h4 {
+    font-weight: 800;
+    letter-spacing: -.5px;
+    margin: 0;
+}
+
+.aurora-section-title p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 5px 0 0;
+}
+
+.aurora-book {
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 20px;
+    text-decoration: none;
+    background: #168b70;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 7px 18px rgba(22,139,112,.2);
+    transition: .25s;
+}
+
+.aurora-book:hover {
+    background: #106d58;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.aurora-list {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 17px;
+}
+
+.aurora-appointment {
+    background: white;
+    border: 1px solid #eaf0ed;
+    border-radius: 23px;
+    padding: 21px;
+    box-shadow: 0 8px 24px rgba(34,75,60,.045);
+    transition: .25s;
+    min-width: 0;
+}
+
+.aurora-appointment:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(34,75,60,.09);
+    border-color: #c8e8db;
+}
+
+.aurora-doctor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.aurora-avatar {
+    width: 49px;
+    height: 49px;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg,#d9f5e9,#e5edff);
+    color: #168b70;
+    font-size: 19px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.aurora-doctor h6 {
+    margin: 0 0 4px;
+    font-weight: 800;
+    color: #29443f;
+}
+
+.aurora-doctor small {
+    color: #8b9d98;
+    font-size: 12px;
+}
+
+.aurora-divider {
+    border-top: 1px dashed #e5ece8;
+    margin: 18px 0;
+}
+
+.aurora-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.aurora-detail {
+    padding: 12px;
+    border-radius: 13px;
+    background: #f5faf7;
+}
+
+.aurora-detail small {
+    display: block;
+    color: #8b9d98;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 5px;
+}
+
+.aurora-detail strong {
+    font-size: 13px;
+    color: #36524a;
+}
+
+.aurora-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.aurora-status {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.as-pending {background:#fff3d9;color:#a87314;}
+.as-approved {background:#ddf5e9;color:#16865e;}
+.as-completed {background:#e8edff;color:#526cc1;}
+.as-cancelled {background:#ffebeb;color:#c34b54;}
+.as-other {background:#eef2f1;color:#647b73;}
+
+.aurora-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.aurora-actions .btn {
+    font-size: 11px;
+    border-radius: 10px;
+    padding: 7px 10px;
+}
+
+.aurora-empty {
+    grid-column: 1/-1;
+    text-align: center;
+    background: white;
+    border: 1px solid #eaf0ed;
+    border-radius: 24px;
+    padding: 55px 20px;
+}
+
+.aurora-empty .empty-art {
+    font-size: 52px;
+    margin-bottom: 13px;
+}
+
+.aurora-empty h5 {
+    font-weight: 800;
+}
+
+.aurora-empty p {
+    color: var(--muted);
+}
+
+@media(max-width:768px) {
+    .aurora-list {grid-template-columns: 1fr;}
+}
+
+@media(max-width:576px) {
+    .aurora-hero {padding: 25px 21px;}
+    .aurora-stats {gap: 9px;}
+    .aurora-stat {padding: 14px;}
+    .aurora-stat h3 {font-size: 24px;}
+    .aurora-stat small {font-size: 10px;}
+    .aurora-stat .stat-icon {height: 36px;width: 36px;}
+    .aurora-appointment {padding: 17px;}
+}
+
+.aurora-timeline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    text-decoration: none;
+    background: #e1f5eb;
+    color: #167c68;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.aurora-timeline-link:hover {
+    background: #c9eddd;
+    color: #105c4b;
+    transform: translateY(-2px);
+}
+</style>
+
+<div class="aurora">
+
+    <!-- WELCOME BANNER -->
+    <section class="aurora-hero">
+        <div class="aurora-kicker">CAREPOINT / YOUR PERSONAL HEALTH SPACE</div>
+
+        <h2>Hello, {{ session.get('name') }} 👋</h2>
+
+        <p>
+            A healthier tomorrow starts with the care you take today.
+            Your appointments and healthcare journey, all in one place.
+        </p>
+
+        <span class="hero-pill">
+            <i class="bi bi-heart-pulse-fill"></i>
+            Your health matters
+        </span>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="aurora-stats">
+
+        <div class="aurora-stat">
+            <div class="stat-icon" style="background:#e1f5eb;">📅</div>
+            <small>Total Appointments</small>
+            <h3>{{ appointments|length }}</h3>
+        </div>
+
+        <div class="aurora-stat">
+            <div class="stat-icon" style="background:#fff1d9;">⏳</div>
+            <small>Pending Requests</small>
+            <h3>{{ appointments|selectattr('status','equalto','Pending')|list|length }}</h3>
+        </div>
+
+        <div class="aurora-stat">
+            <div class="stat-icon" style="background:#e9edff;">✓</div>
+            <small>Completed Visits</small>
+            <h3>{{ appointments|selectattr('status','equalto','Completed')|list|length }}</h3>
+        </div>
+
+    </section>
+
+    <!-- APPOINTMENT SECTION -->
+    <section>
+
+        <div class="aurora-section-title">
+            <div>
+                <h4>Your Appointments</h4>
+                <p>Every step of your healthcare journey matters.</p>
+            </div>
+
+            <a href="{{ url_for('book') }}" class="aurora-book">
+                <i class="bi bi-plus-lg me-1"></i>
+                Book Appointment
+            </a>
+        </div>
+
+        <div class="aurora-list">
+
+            {% for a in appointments %}
+
+            <article class="aurora-appointment">
+
+                <div class="d-flex justify-content-between align-items-start gap-2">
+
+                    <div class="aurora-doctor">
+                        <div class="aurora-avatar">
+                            {{ a.doctor_name[:1]|upper }}
+                        </div>
+
+                        <div>
+                            <h6>{{ a.doctor_name }}</h6>
+                            <small>{{ a.specialization }}</small>
+                        </div>
+                    </div>
+
+                    {% if a.status == 'Pending' %}
+                        <span class="aurora-status as-pending">Pending</span>
+                    {% elif a.status == 'Approved' %}
+                        <span class="aurora-status as-approved">Approved</span>
+                    {% elif a.status == 'Completed' %}
+                        <span class="aurora-status as-completed">Completed</span>
+                    {% elif a.status == 'Cancelled' %}
+                        <span class="aurora-status as-cancelled">Cancelled</span>
+                    {% else %}
+                        <span class="aurora-status as-other">{{ a.status }}</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="aurora-divider"></div>
+
+                <div class="aurora-details">
+
+                    <div class="aurora-detail">
+                        <small><i class="bi bi-calendar3 me-1"></i> Appointment Date</small>
+                        <strong>{{ a.appointment_date }}</strong>
+                    </div>
+
+                    <div class="aurora-detail">
+                        <small><i class="bi bi-clock me-1"></i> Appointment Time</small>
+                        <strong>{{ a.appointment_time }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="aurora-bottom">
+
+                    <div class="aurora-actions">
+
+                        {% if a.status in ['Pending', 'Approved'] %}
+
+                        <a class="btn btn-outline-success"
+                           href="{{ url_for('reschedule', appointment_id=a.id) }}">
+                            <i class="bi bi-calendar2-week me-1"></i>
+                            Reschedule
+                        </a>
+
+                        {% endif %}
+
+                        {% if a.status == 'Pending' %}
+
+                        <form method="POST"
+                              action="{{ url_for('cancel', appointment_id=a.id) }}"
+                              onsubmit="return confirm('Cancel this appointment?')">
+
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Cancel
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                        {% if a.status not in ['Pending', 'Approved'] %}
+                            <small class="text-secondary">No actions available</small>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="aurora-empty">
+                <div class="empty-art">🩺</div>
+                <h5>Your health journey starts here</h5>
+                <p>You haven't booked an appointment yet.</p>
+
+                <a href="{{ url_for('book') }}" class="aurora-book">
+                    Book Your First Appointment
+                </a>
+            </div>
+            <a href="{{ url_for('health_timeline') }}"
+               class="aurora-timeline-link">
+               <i class="bi bi-clock-history"></i>
+               Health Timeline
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

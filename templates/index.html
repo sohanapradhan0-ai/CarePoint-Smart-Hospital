@@ -1,0 +1,975 @@
+
+{% extends "base.html" %}
+{% block title %}Home | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= CAREPOINT HOME ================= */
+
+.cp-home {
+    --cp-primary: #087f68;
+    --cp-deep: #064e43;
+    --cp-mint: #dff8ed;
+    --cp-text: #173c35;
+    --cp-muted: #718780;
+    color: var(--cp-text);
+    overflow: hidden;
+}
+
+.cp-home * {
+    box-sizing: border-box;
+}
+
+.cp-home .cp-home-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 490px;
+    padding: 65px 55px;
+    border-radius: 32px;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(113,224,184,.30), transparent 28%),
+        linear-gradient(120deg, #effcf6 0%, #e1f7ec 48%, #d4f1e5 100%);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 22px 65px rgba(12,91,69,.09);
+}
+
+.cp-home .cp-home-hero::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    border: 1px solid rgba(8,127,104,.12);
+    right: -100px;
+    top: -130px;
+}
+
+.cp-home .cp-home-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 1px solid rgba(8,127,104,.12);
+    right: 25px;
+    bottom: -170px;
+}
+
+.cp-home .cp-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.cp-home .cp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 50px;
+    color: var(--cp-primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.cp-home .cp-live-dot {
+    width: 8px;
+    height: 8px;
+    background: #17b981;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(23,185,129,.12);
+}
+
+.cp-home .cp-hero-title {
+    margin-top: 23px;
+    font-size: clamp(38px, 5vw, 61px);
+    line-height: 1.08;
+    font-weight: 850;
+    letter-spacing: -2.5px;
+    color: #123d33;
+}
+
+.cp-home .cp-hero-title span {
+    color: #079879;
+}
+
+.cp-home .cp-hero-text {
+    max-width: 540px;
+    color: #627c72;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.cp-home .cp-home-btn {
+    padding: 14px 24px;
+    border-radius: 13px;
+    font-weight: 750;
+    transition: .3s ease;
+}
+
+.cp-home .cp-home-btn-primary {
+    background: linear-gradient(135deg, #099879, #056451);
+    border: none;
+    color: white;
+    box-shadow: 0 10px 25px rgba(8,127,104,.20);
+}
+
+.cp-home .cp-home-btn-primary:hover {
+    color: white;
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(8,127,104,.28);
+}
+
+.cp-home .cp-home-btn-outline {
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(8,127,104,.2);
+    color: #087f68;
+}
+
+.cp-home .cp-home-btn-outline:hover {
+    background: white;
+    color: #056451;
+    transform: translateY(-3px);
+}
+
+.cp-home .cp-trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #527369;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.cp-home .cp-trust-row span::first-letter {
+    color: #079879;
+}
+
+/* Hero visual */
+
+.cp-home .cp-hero-art {
+    position: relative;
+    min-height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cp-home .cp-art-circle {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(145deg, #b8f0d9, #70cbaa);
+    box-shadow: inset 10px 10px 30px rgba(255,255,255,.6),
+                0 25px 55px rgba(5,108,81,.15);
+    position: relative;
+}
+
+.cp-home .cp-art-circle::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px dashed rgba(255,255,255,.8);
+    border-radius: 50%;
+}
+
+.cp-home .cp-medical-cross {
+    width: 125px;
+    height: 125px;
+    border-radius: 35px;
+    background: linear-gradient(145deg, #ffffff, #e5fff2);
+    color: #07866d;
+    font-size: 105px;
+    line-height: 115px;
+    font-weight: 300;
+    text-align: center;
+    box-shadow: 0 18px 35px rgba(0,85,65,.15);
+    transform: rotate(-8deg);
+}
+
+.cp-home .cp-float-panel {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 16px;
+    background: rgba(255,255,255,.78);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 17px;
+    box-shadow: 0 15px 35px rgba(15,85,65,.12);
+    animation: cpFloat 4s ease-in-out infinite;
+}
+
+.cp-home .cp-float-panel strong {
+    display: block;
+    font-size: 12px;
+    color: #164c3e;
+}
+
+.cp-home .cp-float-panel small {
+    display: block;
+    font-size: 10px;
+    color: #799087;
+}
+
+.cp-home .cp-float-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: #dff8ed;
+    color: #07866d;
+    font-size: 19px;
+}
+
+.cp-home .cp-float-one {
+    top: 30px;
+    right: -5px;
+}
+
+.cp-home .cp-float-two {
+    bottom: 35px;
+    left: -5px;
+    animation-delay: 1s;
+}
+
+@keyframes cpFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Section headings */
+
+.cp-home .cp-section-heading {
+    font-size: 31px;
+    font-weight: 850;
+    letter-spacing: -1px;
+    color: #173f35;
+}
+
+.cp-home .cp-section-subtitle {
+    color: var(--cp-muted);
+    font-size: 14px;
+}
+
+.cp-home .cp-section-label {
+    color: #07866d;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 2px;
+}
+
+/* Benefit strip */
+
+.cp-home .cp-benefit {
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 23px 19px;
+    border-radius: 19px;
+    background: rgba(255,255,255,.78);
+    border: 1px solid #e7f2ec;
+    box-shadow: 0 9px 25px rgba(25,80,60,.035);
+    transition: .3s ease;
+}
+
+.cp-home .cp-benefit:hover {
+    transform: translateY(-5px);
+    border-color: #b9e8d2;
+    box-shadow: 0 15px 30px rgba(25,80,60,.08);
+}
+
+.cp-home .cp-benefit-icon {
+    flex: 0 0 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    font-size: 21px;
+}
+
+.cp-home .cp-benefit-icon.green { background: #e0f8ed; color: #07866d; }
+.cp-home .cp-benefit-icon.blue { background: #e5f2ff; color: #3983ca; }
+.cp-home .cp-benefit-icon.purple { background: #f1eaff; color: #8761c9; }
+
+.cp-home .cp-benefit h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 2px 0 7px;
+}
+
+.cp-home .cp-benefit p {
+    font-size: 12px;
+    color: #80918a;
+    margin: 0;
+    line-height: 1.7;
+}
+
+/* Doctor cards */
+
+.cp-home .cp-doctor-card {
+    overflow: hidden;
+    border: 1px solid #e7f1eb;
+    border-radius: 23px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(22,77,55,.045);
+    transition: .35s ease;
+}
+
+.cp-home .cp-doctor-card:hover {
+    transform: translateY(-8px);
+    border-color: #b5e5cf;
+    box-shadow: 0 20px 40px rgba(22,77,55,.11);
+}
+
+.cp-home .cp-doctor-cover {
+    height: 115px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,.5), transparent 28%),
+        linear-gradient(120deg, #dff8ec, #bcebd5);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.cp-home .cp-doctor-avatar {
+    width: 83px;
+    height: 83px;
+    margin-bottom: -32px;
+    border-radius: 25px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: white;
+    border: 5px solid white;
+    box-shadow: 0 8px 20px rgba(0,80,55,.12);
+    color: #07866d;
+    font-size: 34px;
+}
+
+.cp-home .cp-doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cp-home .cp-doctor-tag {
+    position: absolute;
+    right: 13px;
+    top: 13px;
+    background: rgba(255,255,255,.75);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 50px;
+    padding: 6px 10px;
+    color: #087f68;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.cp-home .cp-doctor-body {
+    padding: 43px 21px 21px;
+}
+
+.cp-home .cp-doctor-label {
+    color: #099879;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.7px;
+}
+
+.cp-home .cp-doctor-name {
+    color: #173f35;
+    font-size: 19px;
+    font-weight: 850;
+    margin-bottom: 8px;
+}
+
+.cp-home .cp-doctor-specialty {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    background: #effaf4;
+    color: #087f68;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
+
+.cp-home .cp-doctor-divider {
+    height: 1px;
+    background: #edf3ef;
+    margin-bottom: 16px;
+}
+
+.cp-home .cp-doctor-btn {
+    padding: 11px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.cp-home .cp-doctor-note {
+    padding: 11px;
+    text-align: center;
+    background: #f1faf5;
+    border-radius: 11px;
+    color: #07866d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Features */
+
+.cp-home .cp-features-wrap {
+    padding: 40px 30px;
+    border-radius: 27px;
+    background: linear-gradient(140deg, #f0faf5, #e5f5ed);
+    border: 1px solid #e0f1e7;
+}
+
+.cp-home .cp-feature-card {
+    height: 100%;
+    padding: 23px 18px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.76);
+    border: 1px solid rgba(255,255,255,.95);
+    transition: .3s ease;
+}
+
+.cp-home .cp-feature-card:hover {
+    transform: translateY(-6px);
+    background: #fff;
+    box-shadow: 0 15px 30px rgba(15,85,60,.07);
+}
+
+.cp-home .cp-feature-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 17px;
+    font-size: 21px;
+}
+
+.cp-home .cp-feature-icon.green { background: #dff8ed; color: #07866d; }
+.cp-home .cp-feature-icon.blue { background: #e5f2ff; color: #3983ca; }
+.cp-home .cp-feature-icon.purple { background: #f0eaff; color: #8761c9; }
+.cp-home .cp-feature-icon.orange { background: #fff0df; color: #d68b39; }
+
+.cp-home .cp-feature-card h3 {
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.cp-home .cp-feature-card p {
+    color: #81928a;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Empty state */
+
+.cp-home .cp-empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    border: 1px dashed #b8dfca;
+    border-radius: 20px;
+    background: #f6fcf8;
+}
+
+.cp-home .cp-empty-icon {
+    font-size: 35px;
+    color: #07866d;
+    margin-bottom: 12px;
+}
+
+.cp-home .cp-empty-state h3 {
+    font-weight: 800;
+    font-size: 19px;
+}
+
+.cp-home .cp-empty-state p {
+    color: #80918a;
+    font-size: 13px;
+}
+
+/* Final CTA */
+
+.cp-home .cp-final-cta {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 38px 42px;
+    border-radius: 25px;
+    color: white;
+    background: linear-gradient(120deg, #075b4c, #079879);
+    box-shadow: 0 18px 40px rgba(5,100,75,.17);
+}
+
+.cp-home .cp-final-cta::after {
+    content: "+";
+    position: absolute;
+    right: 23%;
+    top: -65px;
+    font-size: 240px;
+    line-height: 1;
+    font-weight: 200;
+    color: rgba(255,255,255,.06);
+    pointer-events: none;
+}
+
+.cp-home .cp-cta-label {
+    color: #a9f0d2;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 2px;
+}
+
+.cp-home .cp-final-cta h2 {
+    font-size: 25px;
+    font-weight: 850;
+    margin: 10px 0;
+}
+
+.cp-home .cp-final-cta p {
+    color: rgba(255,255,255,.75);
+    font-size: 13px;
+    margin: 0;
+}
+
+.cp-home .cp-cta-button {
+    position: relative;
+    z-index: 2;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 21px;
+    color: #07634f;
+    font-size: 13px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.cp-home .cp-cta-button:hover {
+    background: #e4fff1;
+    color: #075b4c;
+    transform: translateY(-3px);
+}
+
+@media(max-width: 767px) {
+    .cp-home .cp-home-hero {
+        padding: 38px 23px;
+        border-radius: 23px;
+    }
+
+    .cp-home .cp-hero-title {
+        letter-spacing: -1.5px;
+    }
+
+    .cp-home .cp-hero-art {
+        min-height: 285px;
+        margin-top: 15px;
+    }
+
+    .cp-home .cp-art-circle {
+        width: 215px;
+        height: 215px;
+    }
+
+    .cp-home .cp-medical-cross {
+        width: 105px;
+        height: 105px;
+        font-size: 85px;
+        line-height: 95px;
+    }
+
+    .cp-home .cp-float-one { right: 0; }
+    .cp-home .cp-float-two { left: 0; }
+
+    .cp-home .cp-section-heading {
+        font-size: 25px;
+    }
+
+    .cp-home .cp-features-wrap {
+        padding: 28px 17px;
+    }
+
+    .cp-home .cp-final-cta {
+        padding: 29px 23px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cp-home .cp-final-cta h2 {
+        font-size: 21px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .cp-home *,
+    .cp-home *::before,
+    .cp-home *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="cp-home">
+
+    <!-- HERO -->
+    <section class="cp-home-hero mb-5">
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-7 cp-hero-content">
+
+                <div class="cp-eyebrow mb-3">
+                    <span class="cp-live-dot"></span>
+                    YOUR HEALTH, OUR PRIORITY
+                </div>
+
+                <h1 class="cp-hero-title">
+                    Healthcare that<br>
+                    <span>feels like care.</span>
+                </h1>
+
+                <p class="cp-hero-text mt-3">
+                    Your health deserves more than an appointment.
+                    Experience convenient doctor booking, organized
+                    healthcare services and patient-focused support
+                    with CarePoint.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+
+                    {% if not session.get('user_id') %}
+
+                        <a href="{{ url_for('register') }}"
+                           class="btn cp-home-btn cp-home-btn-primary">
+                            Get Started <span>→</span>
+                        </a>
+
+                        <a href="{{ url_for('login') }}"
+                           class="btn cp-home-btn cp-home-btn-outline">
+                            Sign In
+                        </a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('dashboard') }}"
+                           class="btn cp-home-btn cp-home-btn-primary">
+                            Open Dashboard →
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="cp-trust-row mt-4">
+                    <span>✓ Easy appointments</span>
+                    <span>✓ Patient-focused care</span>
+                    <span>✓ Convenient access</span>
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="cp-hero-art">
+
+                    <div class="cp-art-circle">
+                        <div class="cp-medical-cross">+</div>
+                    </div>
+
+                    <div class="cp-float-panel cp-float-one">
+                        <div class="cp-float-icon">✚</div>
+                        <div>
+                            <strong>Care that matters</strong>
+                            <small>Your health comes first</small>
+                        </div>
+                    </div>
+
+                    <div class="cp-float-panel cp-float-two">
+                        <div class="cp-float-icon">✓</div>
+                        <div>
+                            <strong>CarePoint</strong>
+                            <small>Your healthcare companion</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- BENEFITS -->
+    <section class="mb-5">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="cp-benefit">
+                    <div class="cp-benefit-icon blue">▦</div>
+                    <div>
+                        <h3>Easy Appointments</h3>
+                        <p>Request appointments with listed doctors.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="cp-benefit">
+                    <div class="cp-benefit-icon green">✓</div>
+                    <div>
+                        <h3>Organized Care</h3>
+                        <p>Keep your hospital activities organized.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="cp-benefit">
+                    <div class="cp-benefit-icon purple">♡</div>
+                    <div>
+                        <h3>Patient First</h3>
+                        <p>Access helpful healthcare services in one place.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- DOCTORS -->
+    <section class="mb-5" id="doctors">
+
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+
+            <div>
+                <div class="cp-section-label">MEET OUR MEDICAL TEAM</div>
+                <h2 class="cp-section-heading mt-2">Find your doctor.</h2>
+                <p class="cp-section-subtitle mb-0">
+                    Meet our listed specialists and take the next step towards better care.
+                </p>
+            </div>
+
+            {% if session.get('role') == 'patient' %}
+
+                <a href="{{ url_for('book') }}"
+                   class="btn cp-home-btn cp-home-btn-outline">
+                    Book Appointment →
+                </a>
+
+            {% elif not session.get('user_id') %}
+
+                <a href="{{ url_for('login') }}"
+                   class="btn cp-home-btn cp-home-btn-outline">
+                    Sign in to book →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="row g-4">
+
+            {% for doctor in doctors %}
+
+            <div class="col-sm-6 col-lg-4">
+
+                <article class="cp-doctor-card h-100">
+
+                    <div class="cp-doctor-cover">
+
+                        <div class="cp-doctor-avatar">
+
+                            {% if doctor.profile_photo %}
+                                <img src="{{ doctor.profile_photo }}"
+                                     alt="{{ doctor.full_name }}">
+                            {% else %}
+                                ✚
+                            {% endif %}
+
+                        </div>
+
+                        <span class="cp-doctor-tag">
+                            CAREPOINT DOCTOR
+                        </span>
+
+                    </div>
+
+                    <div class="cp-doctor-body">
+
+                        <div class="cp-doctor-label">
+                            MEDICAL SPECIALIST
+                        </div>
+
+                        <h3 class="cp-doctor-name mt-2">
+                            {{ doctor.full_name }}
+                        </h3>
+
+                        <div class="cp-doctor-specialty">
+                            ✦ {{ doctor.specialization }}
+                        </div>
+
+                        <div class="cp-doctor-divider"></div>
+
+                        {% if session.get('role') == 'patient' %}
+
+                            <a href="{{ url_for('book') }}"
+                               class="btn cp-home-btn-primary cp-doctor-btn w-100">
+                                Book Appointment →
+                            </a>
+
+                        {% elif not session.get('user_id') %}
+
+                            <a href="{{ url_for('login') }}"
+                               class="btn cp-home-btn-outline cp-doctor-btn w-100">
+                                Login to Book →
+                            </a>
+
+                        {% else %}
+
+                            <div class="cp-doctor-note">
+                                ✓ Listed on CarePoint
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            {% else %}
+
+            <div class="col-12">
+                <div class="cp-empty-state">
+                    <div class="cp-empty-icon">✚</div>
+                    <h3>No doctors available yet</h3>
+                    <p>
+                        The administrator can add doctor profiles after logging in.
+                    </p>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+
+    <!-- FEATURES -->
+    <section class="cp-features-wrap mb-5">
+
+        <div class="text-center mb-4">
+
+            <div class="cp-section-label">YOUR CARE, CONNECTED</div>
+
+            <h2 class="cp-section-heading mt-2">
+                Healthcare made more convenient
+            </h2>
+
+            <p class="cp-section-subtitle">
+                Useful services designed around your hospital journey.
+            </p>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="cp-feature-card">
+                    <div class="cp-feature-icon blue">▦</div>
+                    <h3>Smart Queue</h3>
+                    <p>Check your appointment token and queue status.</p>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="cp-feature-card">
+                    <div class="cp-feature-icon green">▤</div>
+                    <h3>Medical Reports</h3>
+                    <p>Access your available medical report records.</p>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="cp-feature-card">
+                    <div class="cp-feature-icon purple">✧</div>
+                    <h3>Health Assistant</h3>
+                    <p>Explore the health assistant for general guidance.</p>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="cp-feature-card">
+                    <div class="cp-feature-icon orange">♡</div>
+                    <h3>Doctor Care</h3>
+                    <p>Find listed doctors and request an appointment.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- FINAL CTA -->
+    <section class="cp-final-cta mb-4">
+
+        <div>
+            <div class="cp-cta-label">YOUR HEALTH MATTERS</div>
+
+            <h2>Make your health a priority.</h2>
+
+            <p>
+                Sign in to access your CarePoint dashboard and available services.
+            </p>
+        </div>
+
+        <div class="cp-cta-actions">
+
+            {% if not session.get('user_id') %}
+
+                <a href="{{ url_for('register') }}"
+                   class="btn btn-light cp-cta-button">
+                    Get Started →
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn btn-light cp-cta-button">
+                    Go to Dashboard →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

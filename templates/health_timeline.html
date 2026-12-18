@@ -1,0 +1,1036 @@
+
+{% extends "base.html" %}
+{% block title %}CarePoint | Patient Health Timeline{% endblock %}
+{% block content %}
+
+<style>
+.health-timeline {
+    --ink:#193d38;
+    --muted:#82948e;
+    --green:#168b70;
+    color:var(--ink);
+    padding:8px 0 35px;
+}
+
+.ht-hero {
+    position:relative;
+    overflow:hidden;
+    border-radius:27px;
+    padding:30px;
+    background:linear-gradient(115deg,#d9f3e8,#e7f4f5 58%,#e9e4ff);
+    margin-bottom:22px;
+}
+
+.ht-hero:after {
+    content:"✚";
+    position:absolute;
+    right:34px;
+    bottom:-65px;
+    font-size:190px;
+    color:rgba(22,139,112,.08);
+    pointer-events:none;
+}
+
+.ht-kicker {
+    font-size:11px;
+    letter-spacing:2px;
+    font-weight:800;
+    color:#168b70;
+}
+
+.ht-hero h2 {
+    font-size:clamp(26px,4vw,36px);
+    font-weight:800;
+    margin:10px 0 7px;
+}
+
+.ht-hero p {
+    color:#68817b;
+    max-width:680px;
+    margin:0;
+}
+
+.ht-counts {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:12px;
+    margin:20px 0 24px;
+}
+
+.ht-count {
+    background:#fff;
+    border:1px solid #eaf1ed;
+    border-radius:18px;
+    padding:16px;
+    box-shadow:0 7px 22px rgba(34,75,60,.04);
+}
+
+.ht-count small {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.ht-count strong {
+    font-size:25px;
+    font-weight:800;
+}
+
+.ht-upload {
+    background:linear-gradient(145deg,#fff,#f5fbf8);
+    border:1px solid #e3efe8;
+    border-radius:22px;
+    padding:21px;
+    margin-bottom:22px;
+    box-shadow:0 8px 24px rgba(34,75,60,.05);
+}
+
+.ht-upload h4 {
+    font-size:18px;
+    font-weight:800;
+    margin-bottom:6px;
+}
+
+.ht-upload p {
+    font-size:12px;
+    color:#748780;
+    margin-bottom:16px;
+}
+
+.ht-upload label {
+    font-size:11px;
+    font-weight:800;
+    color:#60786e;
+    margin-bottom:6px;
+}
+
+.ht-upload .form-control {
+    border-radius:11px;
+    border-color:#dfeae4;
+    font-size:12px;
+    min-height:42px;
+}
+
+.ht-consent {
+    font-size:12px;
+    color:#536c62;
+    line-height:1.6;
+}
+
+.ht-btn {
+    border:0;
+    border-radius:11px;
+    padding:10px 17px;
+    background:#168b70;
+    color:white;
+    font-size:13px;
+    font-weight:800;
+}
+
+.ht-btn:hover {
+    background:#106d58;
+    color:white;
+}
+
+.ht-filter {
+    background:rgba(255,255,255,.9);
+    border:1px solid #e8f0eb;
+    border-radius:20px;
+    padding:17px;
+    margin-bottom:22px;
+    box-shadow:0 7px 22px rgba(34,75,60,.04);
+}
+
+.ht-filter label {
+    font-size:11px;
+    font-weight:800;
+    color:#71857e;
+    margin-bottom:6px;
+}
+
+.ht-filter .form-control,
+.ht-filter .form-select {
+    border-radius:11px;
+    border-color:#dfeae4;
+    font-size:13px;
+    min-height:42px;
+}
+
+.ht-reset {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 15px;
+    border-radius:11px;
+    border:1px solid #dce9e2;
+    color:#527168;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:700;
+}
+
+.ht-timeline {
+    position:relative;
+    padding-left:27px;
+}
+
+.ht-timeline:before {
+    content:"";
+    position:absolute;
+    left:10px;
+    top:8px;
+    bottom:10px;
+    width:2px;
+    background:linear-gradient(#a9dfc8,#e4eee8);
+}
+
+.ht-event {
+    position:relative;
+    background:#fff;
+    border:1px solid #e9f0ec;
+    border-radius:19px;
+    padding:19px;
+    margin-bottom:15px;
+    box-shadow:0 7px 22px rgba(34,75,60,.04);
+}
+
+.ht-dot {
+    position:absolute;
+    left:-25px;
+    top:23px;
+    width:17px;
+    height:17px;
+    border-radius:50%;
+    background:#dff5eb;
+    border:4px solid #168b70;
+    box-shadow:0 0 0 4px #f4faf6;
+}
+
+.ht-event-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.ht-event h5 {
+    font-size:16px;
+    font-weight:800;
+    margin:0 0 5px;
+}
+
+.ht-sub {
+    font-size:12px;
+    color:#81938d;
+}
+
+.ht-date {
+    font-size:12px;
+    color:#527168;
+    font-weight:800;
+    background:#f1f8f4;
+    border-radius:10px;
+    padding:8px 10px;
+    white-space:nowrap;
+}
+
+.ht-tag {
+    display:inline-flex;
+    border-radius:20px;
+    padding:5px 10px;
+    font-size:10px;
+    font-weight:800;
+    background:#edf5f0;
+    color:#527168;
+    margin-top:11px;
+}
+
+.ht-tag.appointment {
+    background:#e5f4ec;
+    color:#167b5e;
+}
+
+.ht-tag.prescription {
+    background:#ecebff;
+    color:#6258a8;
+}
+
+.ht-tag.report {
+    background:#e7f3ff;
+    color:#3974a5;
+}
+
+.ht-tag.reschedule {
+    background:#fff2dc;
+    color:#a36d13;
+}
+
+.ht-tag.ai_analysis {
+    background:#e7f1ff;
+    color:#4269a5;
+}
+
+/* AI REPORT */
+
+.ht-extra {
+    white-space:pre-line;
+    background:#f7faf8;
+    border:1px solid #edf2ef;
+    border-radius:13px;
+    padding:15px;
+    margin-top:14px;
+    font-size:13px;
+    line-height:1.85;
+    color:#405c52;
+    overflow-wrap:anywhere;
+}
+
+.ht-download {
+    display:inline-block;
+    margin-top:12px;
+    color:#168b70;
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+}
+
+.ht-warning {
+    font-size:11px;
+    color:#8b6333;
+    background:#fff8e9;
+    border:1px solid #f3e4c3;
+    border-radius:10px;
+    padding:12px;
+    margin-top:14px;
+}
+
+
+/* REALISTIC ANATOMICAL BODY PANEL */
+.ht-anatomy {
+    margin-top:16px;
+    padding:20px;
+    border-radius:22px;
+    border:1px solid #dce9ed;
+    background:linear-gradient(145deg,#f4faff,#f8fbff 55%,#f4f8fc);
+}
+.ht-anatomy-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+}
+.ht-anatomy-heading h6 {
+    font-size:15px;
+    font-weight:850;
+    margin:0;
+    color:#203e50;
+}
+.ht-anatomy-heading span {
+    font-size:10px;
+    color:#52728a;
+    background:#e7f1f8;
+    padding:7px 11px;
+    border-radius:20px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+.ht-anatomy-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:16px;
+    align-items:stretch;
+}
+.ht-anatomy-card {
+    background:rgba(255,255,255,.92);
+    border:1px solid #e2ebf0;
+    border-radius:18px;
+    padding:15px;
+    min-width:0;
+}
+.ht-anatomy-card h6 {
+    font-size:11px;
+    font-weight:850;
+    color:#627b8c;
+    letter-spacing:.8px;
+    margin:0 0 12px;
+}
+.ht-human-stage {
+    position:relative;
+    width:min(100%,390px);
+    margin:0 auto;
+    overflow:hidden;
+    border-radius:16px;
+    background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#f4f8fc 68%,#edf4f8 100%);
+    border:1px solid #edf2f5;
+}
+.ht-human-image {
+    display:block;
+    width:100%;
+    height:auto;
+    object-fit:contain;
+}
+.ht-hotspot {
+    position:absolute;
+    display:block;
+    transform:translate(-50%,-50%);
+    border:2px solid rgba(255,75,64,.95);
+    background:rgba(255,67,52,.25);
+    box-shadow:0 0 0 5px rgba(255,78,62,.12),0 0 18px rgba(255,70,55,.32);
+    border-radius:50%;
+    pointer-events:none;
+    animation:htPulse 2.2s ease-in-out infinite;
+}
+.ht-hotspot.head {left:50%;top:7.5%;width:16%;height:8%}
+.ht-hotspot.chest {left:50%;top:26%;width:30%;height:12%}
+.ht-hotspot.abdomen {left:50%;top:41%;width:25%;height:13%}
+.ht-hotspot.pelvis {left:50%;top:53%;width:23%;height:8%}
+.ht-hotspot.left_arm {left:27%;top:39%;width:12%;height:23%}
+.ht-hotspot.right_arm {left:73%;top:39%;width:12%;height:23%}
+.ht-hotspot.left_leg {left:42%;top:76%;width:12%;height:28%}
+.ht-hotspot.right_leg {left:58%;top:76%;width:12%;height:28%}
+.ht-hotspot.back {left:50%;top:39%;width:34%;height:27%;border-style:dashed}
+@keyframes htPulse {
+    0%,100% {opacity:.72}
+    50% {opacity:1}
+}
+.ht-anatomy-legend {
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px 18px;
+    margin-top:13px;
+}
+.ht-legend-item {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:11px;
+    color:#647985;
+    font-weight:700;
+}
+.ht-legend-dot {
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:#b9cbd5;
+    flex-shrink:0;
+}
+.ht-legend-dot.active {
+    background:#ff5947;
+    box-shadow:0 0 0 3px #ffe3df;
+}
+.ht-region-info {
+    background:#f7fafc;
+    border:1px solid #e6edf1;
+    padding:13px;
+    border-radius:14px;
+    margin-top:13px;
+    font-size:12px;
+    line-height:1.7;
+    color:#617681;
+}
+.ht-region-info strong {color:#304c5b}
+.ht-region-chip {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin:4px 4px 0 0;
+    padding:6px 9px;
+    border-radius:20px;
+    color:#a43e34;
+    background:#fff0ed;
+    border:1px solid #ffd8d1;
+    font-size:10px;
+    font-weight:800;
+}
+.ht-region-chip.neutral {
+    color:#607887;
+    background:#eef4f7;
+    border-color:#e1eaf0;
+}
+.ht-anatomy-note {
+    margin-top:13px;
+    padding:12px 14px;
+    border:1px solid #f1e3c8;
+    border-radius:13px;
+    background:#fffaf0;
+    color:#80643d;
+    font-size:11px;
+    line-height:1.65;
+}
+.ht-organ-list {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+    margin-top:12px;
+}
+.ht-organ-ref {
+    padding:10px;
+    border:1px solid #e7eef2;
+    border-radius:12px;
+    background:#fbfdfe;
+    color:#5e7481;
+    font-size:11px;
+    font-weight:700;
+}
+.ht-organ-ref i {color:#6d91a5;margin-right:5px}
+
+.ht-anatomy-layout-three {grid-template-columns:repeat(3,minmax(0,1fr));}
+.ht-view-caption {text-align:center;color:#718895;font-size:10px;font-weight:700;margin-top:9px;}
+.ht-organ-ref.active {background:#fff3f0;border-color:#ffd6ce;color:#9e4037;}
+.ht-organ-ref.active i {color:#e45b4c;}
+.ht-organ-ref.neutral {grid-column:1/-1;color:#687e89;background:#f4f8fa;}
+@media(max-width:1100px){.ht-anatomy-layout-three{grid-template-columns:repeat(2,minmax(0,1fr));}.ht-anatomy-layout-three .ht-anatomy-card:last-child{grid-column:1/-1;}}
+@media(max-width:650px){.ht-anatomy-layout-three{grid-template-columns:1fr;}.ht-anatomy-layout-three .ht-anatomy-card:last-child{grid-column:auto;}}
+
+.ht-empty {
+    text-align:center;
+    background:#fff;
+    border:1px solid #e9f0ec;
+    border-radius:22px;
+    padding:48px 18px;
+    color:#82948e;
+}
+.ht-empty .art {font-size:42px;margin-bottom:10px}
+.ht-empty h5 {color:#29443f;font-weight:800}
+
+
+@media(max-width:1100px) {
+    .ht-counts {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .ht-anatomy-layout {grid-template-columns:1fr}
+    .ht-anatomy-card {max-width:100%}
+    .ht-human-stage {width:min(100%,340px)}
+    .ht-organ-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:576px) {
+    .ht-hero {
+        padding:23px 20px;
+    }
+
+    .ht-counts {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:9px;
+    }
+
+    .ht-count {
+        padding:13px;
+    }
+
+    .ht-count strong {
+        font-size:22px;
+    }
+
+    .ht-timeline {
+        padding-left:23px;
+    }
+
+    .ht-event {
+        padding:15px;
+    }
+
+    .ht-dot {
+        left:-21px;
+    }
+
+    .ht-anatomy {
+        padding:12px;
+    }
+}
+</style>
+
+
+<div class="health-timeline">
+
+    <!-- HERO -->
+
+    <section class="ht-hero">
+        <div class="ht-kicker">CAREPOINT / YOUR HEALTH JOURNEY</div>
+        <h2>Patient Health Timeline</h2>
+        <p>
+            Appointments, prescriptions, medical reports and
+            AI-assisted report summaries in one secure personal view.
+        </p>
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="ht-counts">
+
+        <div class="ht-count">
+            <small>All Activities</small>
+            <strong>{{ counts.all }}</strong>
+        </div>
+
+        <div class="ht-count">
+            <small>Appointments</small>
+            <strong>{{ counts.appointment }}</strong>
+        </div>
+
+        <div class="ht-count">
+            <small>Prescriptions</small>
+            <strong>{{ counts.prescription }}</strong>
+        </div>
+
+        <div class="ht-count">
+            <small>Medical Reports</small>
+            <strong>{{ counts.report }}</strong>
+        </div>
+
+        <div class="ht-count">
+            <small>Rescheduled</small>
+            <strong>{{ counts.reschedule }}</strong>
+        </div>
+
+        <div class="ht-count">
+            <small>AI Summaries</small>
+            <strong>{{ counts.ai_analysis }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- UPLOAD SECTION -->
+
+    <section class="ht-upload">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+            <div>
+                <h4>
+                    <i class="bi bi-heart-pulse"></i>
+                    AI Medical Analysis & Body Visualization
+                </h4>
+
+                <p>
+                    Upload patient photo, medical report and X-ray,
+                    MRI or CT scan for AI-assisted report summarization.
+                    Keep all files together below 4.5 MB.
+                </p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-light border">
+                AI-assisted · Doctor review required
+            </span>
+
+        </div>
+
+
+        <form method="POST"
+              action="{{ url_for('analyze_medical_records') }}"
+              enctype="multipart/form-data">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <label for="patient_photo">Patient Photo</label>
+
+                    <input class="form-control"
+                           type="file"
+                           id="patient_photo"
+                           name="patient_photo"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           required>
+
+                    <small class="text-muted">
+                        JPG, PNG or WEBP · max 5 MB
+                    </small>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <label for="medical_report">Medical Report</label>
+
+                    <input class="form-control"
+                           type="file"
+                           id="medical_report"
+                           name="medical_report"
+                           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                           required>
+
+                    <small class="text-muted">
+                        PDF, JPG or PNG · max 5 MB
+                    </small>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <label for="scan_file">X-ray / MRI / CT Scan</label>
+
+                    <input class="form-control"
+                           type="file"
+                           id="scan_file"
+                           name="scan_file"
+                           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                           required>
+
+                    <small class="text-muted">
+                        PDF, JPG or PNG · max 5 MB
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-check mt-3">
+
+                <input class="form-check-input"
+                       type="checkbox"
+                       value="yes"
+                       id="consent"
+                       name="consent"
+                       required>
+
+                <label class="form-check-label ht-consent" for="consent">
+
+                    I confirm that I have permission to upload these medical
+                    files for AI-assisted summarization. I understand that
+                    the patient's ordinary photo is stored privately but
+                    is not used to infer internal medical conditions.
+                    The AI result is not a diagnosis and must be reviewed
+                    by a doctor.
+
+                </label>
+
+            </div>
+
+
+            <button type="submit" class="ht-btn mt-3">
+                <i class="bi bi-stars me-1"></i>
+                Analyse Medical Files
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- FILTER -->
+
+    <form class="ht-filter"
+          method="GET"
+          action="{{ url_for('health_timeline') }}">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-4">
+
+                <label for="type">Activity Type</label>
+
+                <select class="form-select" id="type" name="type">
+
+                    <option value="all"
+                        {% if selected_category == 'all' %}selected{% endif %}>
+                        All Activities
+                    </option>
+
+                    <option value="appointment"
+                        {% if selected_category == 'appointment' %}selected{% endif %}>
+                        Appointments
+                    </option>
+
+                    <option value="prescription"
+                        {% if selected_category == 'prescription' %}selected{% endif %}>
+                        Prescriptions
+                    </option>
+
+                    <option value="report"
+                        {% if selected_category == 'report' %}selected{% endif %}>
+                        Medical Reports
+                    </option>
+
+                    <option value="reschedule"
+                        {% if selected_category == 'reschedule' %}selected{% endif %}>
+                        Rescheduled
+                    </option>
+
+                    <option value="ai_analysis"
+                        {% if selected_category == 'ai_analysis' %}selected{% endif %}>
+                        AI Medical Analysis
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <label for="from">From Date</label>
+
+                <input class="form-control"
+                       type="date"
+                       id="from"
+                       name="from"
+                       value="{{ start_date }}">
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <label for="to">To Date</label>
+
+                <input class="form-control"
+                       type="date"
+                       id="to"
+                       name="to"
+                       value="{{ end_date }}">
+
+            </div>
+
+
+            <div class="col-md-2 d-flex gap-2">
+
+                <button class="ht-btn flex-grow-1" type="submit">
+                    Filter
+                </button>
+
+                <a class="ht-reset"
+                   href="{{ url_for('health_timeline') }}">
+                    Reset
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <!-- TIMELINE -->
+
+    {% if events %}
+
+        <div class="ht-timeline">
+
+            {% for event in events %}
+
+                <article class="ht-event">
+
+                    <span class="ht-dot"></span>
+
+
+                    <div class="ht-event-head">
+
+                        <div>
+
+                            <h5>{{ event.title }}</h5>
+
+                            <div class="ht-sub">
+                                {{ event.detail }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="ht-date">
+
+                            {{ event.date_label }}
+
+                            {% if event.time_label %}
+                                <br>{{ event.time_label }}
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="ht-tag {{ event.category }}">
+
+                        {{ event.category|replace('_',' ')|title }}
+
+                        {% if event.status %}
+                            · {{ event.status }}
+                        {% endif %}
+
+                    </span>
+
+
+                    <!-- REALISTIC ANATOMICAL BODY VISUALIZATION -->
+                    {% if event.category == 'ai_analysis' %}
+                        <section class="ht-anatomy">
+                            <div class="ht-anatomy-heading">
+                                <h6><i class="bi bi-person-bounding-box me-1"></i> Anatomical Body Visualization</h6>
+                                <span>REFERENCE ANATOMY · REPORT-BASED HIGHLIGHTS</span>
+                            </div>
+
+                            <div class="ht-anatomy-layout ht-anatomy-layout-three">
+                                <div class="ht-anatomy-card">
+                                    <h6 class="text-center">FRONT VIEW · ANATOMICAL REFERENCE</h6>
+                                    <div class="ht-human-stage">
+                                        <img class="ht-human-image"
+                                             src="{{ url_for('static', filename='images/anatomy_front.png') }}"
+                                             alt="Front anatomical reference" loading="lazy">
+                                        {% if 'head' in event.body_regions %}<span class="ht-hotspot head" title="Report-mentioned head region"></span>{% endif %}
+                                        {% if 'chest' in event.body_regions %}<span class="ht-hotspot chest" title="Report-mentioned chest region"></span>{% endif %}
+                                        {% if 'abdomen' in event.body_regions %}<span class="ht-hotspot abdomen" title="Report-mentioned abdomen region"></span>{% endif %}
+                                        {% if 'pelvis' in event.body_regions %}<span class="ht-hotspot pelvis" title="Report-mentioned pelvis region"></span>{% endif %}
+                                        {% if 'left_arm' in event.body_regions %}<span class="ht-hotspot left_arm" title="Report-mentioned arm region"></span>{% endif %}
+                                        {% if 'right_arm' in event.body_regions %}<span class="ht-hotspot right_arm" title="Report-mentioned arm region"></span>{% endif %}
+                                        {% if 'left_leg' in event.body_regions %}<span class="ht-hotspot left_leg" title="Report-mentioned leg region"></span>{% endif %}
+                                        {% if 'right_leg' in event.body_regions %}<span class="ht-hotspot right_leg" title="Report-mentioned leg region"></span>{% endif %}
+                                    </div>
+                                    <div class="ht-view-caption">Anterior anatomical reference</div>
+                                </div>
+
+                                <div class="ht-anatomy-card">
+                                    <h6 class="text-center">BACK VIEW · ANATOMICAL REFERENCE</h6>
+                                    <div class="ht-human-stage">
+                                        <img class="ht-human-image"
+                                             src="{{ url_for('static', filename='images/anatomy_back.png') }}"
+                                             alt="Back anatomical reference showing spine and kidneys" loading="lazy">
+                                        {% if 'back' in event.body_regions %}<span class="ht-hotspot back" title="Report-mentioned back region"></span>{% endif %}
+                                        {% if 'left_arm' in event.body_regions %}<span class="ht-hotspot left_arm" title="Report-mentioned arm region"></span>{% endif %}
+                                        {% if 'right_arm' in event.body_regions %}<span class="ht-hotspot right_arm" title="Report-mentioned arm region"></span>{% endif %}
+                                        {% if 'left_leg' in event.body_regions %}<span class="ht-hotspot left_leg" title="Report-mentioned leg region"></span>{% endif %}
+                                        {% if 'right_leg' in event.body_regions %}<span class="ht-hotspot right_leg" title="Report-mentioned leg region"></span>{% endif %}
+                                    </div>
+                                    <div class="ht-view-caption">Posterior anatomical reference</div>
+                                </div>
+
+                                <div class="ht-anatomy-card">
+                                    <h6><i class="bi bi-clipboard2-pulse me-1"></i> REPORT-MENTIONED ORGANS</h6>
+                                    {% set organ_names = {
+                                        'brain':'Brain', 'lungs':'Lungs', 'heart':'Heart',
+                                        'liver':'Liver', 'stomach':'Stomach', 'kidneys':'Kidneys',
+                                        'intestines':'Intestines', 'pancreas':'Pancreas',
+                                        'spleen':'Spleen', 'bladder':'Bladder', 'spine':'Spine',
+                                        'bones':'Bones', 'muscles':'Muscles'
+                                    } %}
+                                    <div class="ht-organ-list">
+                                        {% for organ in event.organ_labels %}
+                                            <div class="ht-organ-ref active"><i class="bi bi-check-circle-fill"></i> {{ organ_names.get(organ, organ|title) }}</div>
+                                        {% else %}
+                                            <div class="ht-organ-ref neutral">No organ explicitly identified in the report.</div>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="ht-region-info">
+                                        <strong>Report-mentioned body regions</strong>
+                                        <hr class="my-2">
+                                        {% if event.body_regions %}
+                                            {% for region in event.body_regions %}
+                                                <span class="ht-region-chip"><i class="bi bi-geo-alt-fill"></i> {{ region|replace('_',' ')|title }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="ht-region-chip neutral">No specific region confidently identified</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ht-anatomy-note">
+                                <strong><i class="bi bi-info-circle me-1"></i> Important information:</strong>
+                                These are general front/back anatomical references, not scans of the patient. The organ list includes only organs explicitly named in the written report; it does not mean those organs are diseased. Broad red overlays show body regions only and are not organ-level localization. The patient's ordinary photo is not used to identify internal conditions. A qualified doctor/radiologist must review the original report and scan.
+                            </div>
+                        </section>
+                    {% endif %}
+
+
+                    <!-- AI REPORT TEXT -->
+
+                    {% if event.extra %}
+
+                        <div class="ht-extra js-ai-report">{{ event.extra }}</div>
+
+                    {% endif %}
+
+
+                    <!-- DOWNLOAD REPORT -->
+
+                    {% if event.report_id %}
+
+                        <a class="ht-download"
+                           href="{{ url_for('download_report', report_id=event.report_id) }}"
+                           target="_blank"
+                           rel="noopener">
+
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                            Download medical report
+
+                        </a>
+
+                    {% endif %}
+
+
+                    {% if event.category == 'ai_analysis' %}
+
+                        <div class="ht-warning">
+
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+
+                            Important: This AI-assisted summary does not
+                            replace a radiologist's report or a doctor's
+                            examination. Please show the original report
+                            and scan to your doctor.
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="ht-empty">
+
+            <div class="art">🩺</div>
+
+            <h5>No health activity found</h5>
+
+            <p class="mb-0">
+                Your appointments, prescriptions, reports and AI summaries
+                will appear here.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /*
+       Convert literal backslash-n sequences into
+       actual line breaks without interpreting HTML.
+    */
+
+    document.querySelectorAll(".js-ai-report").forEach(function (element) {
+
+        element.textContent = element.textContent
+            .replace(/\\n/g, "\n")
+            .replace(/\\r/g, "")
+            .trim();
+
+    });
+
+});
+</script>
+
+{% endblock %}

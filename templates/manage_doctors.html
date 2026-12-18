@@ -1,0 +1,651 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Doctors | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+.md-page {
+    padding: 18px 0 40px;
+}
+
+.md-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border-radius: 25px;
+    color: #fff;
+    background: linear-gradient(125deg, #064e3b, #047857 55%, #10b981);
+    box-shadow: 0 18px 40px rgba(4, 120, 87, .18);
+}
+
+.md-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: -55px;
+    top: -105px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.10);
+}
+
+.md-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.md-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.md-hero h2 {
+    font-size: clamp(25px, 4vw, 34px);
+    font-weight: 850;
+    margin: 15px 0 7px;
+}
+
+.md-hero p {
+    color: rgba(255,255,255,.78);
+    margin: 0;
+}
+
+.md-hero-icon {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background: rgba(255,255,255,.15);
+    font-size: 35px;
+    border: 1px solid rgba(255,255,255,.2);
+}
+
+.md-glass {
+    height: 100%;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 23px;
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 12px 35px rgba(15, 75, 57, .07);
+    backdrop-filter: blur(15px);
+}
+
+.md-card-header {
+    padding: 23px 23px 0;
+}
+
+.md-card-body {
+    padding: 23px;
+}
+
+.md-section-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: #047857;
+    background: #d1fae5;
+    font-size: 19px;
+}
+
+.md-title {
+    font-weight: 800;
+    color: #123b30;
+    margin: 0;
+}
+
+.md-subtitle {
+    color: #82938d;
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.md-page .form-label {
+    color: #31594b;
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.md-page .form-control,
+.md-page .form-select {
+    min-height: 47px;
+    border: 1px solid #dcebe4;
+    border-radius: 12px;
+    background-color: #f9fcfa;
+    color: #183b30;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.md-page textarea.form-control {
+    min-height: 100px;
+}
+
+.md-page .form-control:focus,
+.md-page .form-select:focus {
+    border-color: #10b981;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(16,185,129,.10);
+}
+
+.md-page .form-control::placeholder {
+    color: #a2b2ac;
+}
+
+.md-photo-box {
+    padding: 20px;
+    text-align: center;
+    border: 1px dashed #9bd8bc;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f0fdf4, #f8fffb);
+}
+
+.md-photo-preview {
+    width: 105px;
+    height: 105px;
+    object-fit: cover;
+    border: 4px solid white;
+    outline: 2px solid #a7f3d0;
+    border-radius: 50%;
+    box-shadow: 0 7px 20px rgba(4,120,87,.12);
+}
+
+.md-upload-note {
+    color: #82938d;
+    font-size: 11px;
+}
+
+.md-submit {
+    border: 0;
+    border-radius: 13px;
+    padding: 13px 18px;
+    font-weight: 800;
+    color: white;
+    background: linear-gradient(110deg, #047857, #10b981);
+    box-shadow: 0 8px 18px rgba(4,120,87,.18);
+    transition: .2s ease;
+}
+
+.md-submit:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(4,120,87,.25);
+}
+
+.md-directory-count {
+    padding: 8px 13px;
+    border-radius: 30px;
+    background: #d1fae5;
+    color: #047857;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.md-table {
+    margin-bottom: 0;
+}
+
+.md-table thead th {
+    padding: 15px 13px;
+    background: #f0fdf4;
+    color: #547367;
+    border-bottom: 1px solid #dceee4;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    white-space: nowrap;
+}
+
+.md-table tbody td {
+    padding: 15px 13px;
+    border-color: #edf4f0;
+    color: #426257;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.md-table tbody tr:hover {
+    background: #f7fdf9;
+}
+
+.md-doctor-avatar {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2px solid #d1fae5;
+}
+
+.md-doctor-initial {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #047857;
+    background: #d1fae5;
+    font-size: 16px;
+    font-weight: 850;
+}
+
+.md-specialty {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 30px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.md-empty {
+    padding: 50px 15px !important;
+    text-align: center;
+}
+
+.md-empty-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: auto;
+    border-radius: 20px;
+    background: #ecfdf5;
+    color: #10b981;
+    font-size: 28px;
+}
+
+@media(max-width: 767px) {
+    .md-hero {
+        padding: 23px;
+    }
+
+    .md-hero-icon {
+        display: none;
+    }
+
+    .md-card-body {
+        padding: 17px;
+    }
+
+    .md-card-header {
+        padding: 19px 17px 0;
+    }
+}
+</style>
+
+<div class="container-fluid md-page">
+
+    <!-- HERO -->
+    <section class="md-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3 md-hero-content">
+            <div>
+                <span class="md-eyebrow">
+                    <i class="bi bi-shield-check"></i>
+                    ADMINISTRATION PANEL
+                </span>
+
+                <h2>Manage Doctors</h2>
+
+                <p>
+                    Create doctor accounts and manage your hospital's medical directory.
+                </p>
+            </div>
+
+            <div class="md-hero-icon">
+                <i class="bi bi-hospital"></i>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+
+        <!-- ADD DOCTOR -->
+        <div class="col-xl-5 col-lg-5">
+
+            <div class="md-glass">
+
+                <div class="md-card-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="md-section-icon">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="md-title">Add New Doctor</h5>
+                            <p class="md-subtitle">
+                                Register a new medical professional
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md-card-body">
+
+                    <form method="POST" enctype="multipart/form-data">
+
+                        <!-- PHOTO -->
+                        <div class="md-photo-box mb-4">
+
+                            <img
+                                id="photoPreview"
+                                src="{{ url_for('static', filename='images/default-doctor.png') }}"
+                                alt="Doctor Preview"
+                                class="md-photo-preview mb-3"
+                            >
+
+                            <div>
+                                <label class="form-label d-block mb-2">
+                                    Doctor Profile Photo
+                                </label>
+
+                                <input
+                                    type="file"
+                                    class="form-control"
+                                    name="profile_photo"
+                                    id="profilePhoto"
+                                    accept=".jpg,.jpeg,.png"
+                                >
+
+                                <p class="md-upload-note mt-2 mb-0">
+                                    <i class="bi bi-image me-1"></i>
+                                    JPG, JPEG or PNG · Maximum 5 MB
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- NAME -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                name="full_name"
+                                placeholder="Enter doctor's full name"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Email Address <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="email"
+                                class="form-control"
+                                name="email"
+                                placeholder="doctor@example.com"
+                                maxlength="150"
+                                required
+                            >
+                        </div>
+
+                        <!-- PASSWORD -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Temporary Password <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="password"
+                                class="form-control"
+                                name="password"
+                                placeholder="Minimum 8 characters"
+                                minlength="8"
+                                required
+                            >
+                        </div>
+
+                        <!-- SPECIALIZATION -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Specialization <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                class="form-select"
+                                name="specialization"
+                                required
+                            >
+                                <option value="">Select Specialization</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="Gynaecology">Gynaecology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Orthopaedics">Orthopaedics</option>
+                                <option value="Paediatrics">Paediatrics</option>
+                                <option value="General Medicine">General Medicine</option>
+                                <option value="ENT">ENT</option>
+                                <option value="Ophthalmology">Ophthalmology</option>
+                                <option value="Dentistry">Dentistry</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <!-- PHONE -->
+                        <div class="mb-4">
+                            <label class="form-label">Phone Number</label>
+
+                            <input
+                                type="tel"
+                                class="form-control"
+                                name="phone"
+                                placeholder="Enter phone number"
+                                maxlength="20"
+                            >
+                        </div>
+
+                        <button type="submit" class="btn md-submit w-100">
+                            <i class="bi bi-person-plus-fill me-2"></i>
+                            Create Doctor Account
+                        </button>
+
+                        <p class="text-center md-upload-note mt-3 mb-0">
+                            <i class="bi bi-lock-fill me-1"></i>
+                            Doctor information is managed securely.
+                        </p>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- DOCTOR DIRECTORY -->
+        <div class="col-xl-7 col-lg-7">
+
+            <div class="md-glass">
+
+                <div class="md-card-header">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="md-section-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+
+                            <div>
+                                <h5 class="md-title">Doctor Directory</h5>
+                                <p class="md-subtitle">
+                                    Registered hospital doctors
+                                </p>
+                            </div>
+                        </div>
+
+                        <span class="md-directory-count">
+                            <i class="bi bi-person-check-fill me-1"></i>
+                            {{ doctors|length }} Doctors
+                        </span>
+
+                    </div>
+                </div>
+
+                <div class="md-card-body">
+
+                    <div class="table-responsive">
+                        <table class="table md-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Specialization</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for d in doctors %}
+
+                                <tr>
+                                    <!-- DOCTOR -->
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+
+                                            {% if d.profile_photo %}
+
+                                                <img
+                                                    src="{{ url_for('static', filename='uploads/doctors/' ~ d.profile_photo) }}"
+                                                    alt="Doctor Photo"
+                                                    class="md-doctor-avatar"
+                                                >
+
+                                            {% else %}
+
+                                                <div class="md-doctor-initial">
+                                                    {{ d.full_name[0]|upper }}
+                                                </div>
+
+                                            {% endif %}
+
+                                            <div>
+                                                <div class="fw-bold text-dark">
+                                                    Dr. {{ d.full_name }}
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    Medical Professional
+                                                </small>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <!-- SPECIALIZATION -->
+                                    <td>
+                                        <span class="md-specialty">
+                                            {{ d.specialization }}
+                                        </span>
+                                    </td>
+
+                                    <!-- EMAIL -->
+                                    <td>
+                                        <span class="text-break">
+                                            {{ d.email }}
+                                        </span>
+                                    </td>
+
+                                    <!-- PHONE -->
+                                    <td>
+                                        {{ d.phone or 'Not Provided' }}
+                                    </td>
+
+                                </tr>
+
+                                {% else %}
+
+                                <tr>
+                                    <td colspan="4" class="md-empty">
+
+                                        <div class="md-empty-icon mb-3">
+                                            <i class="bi bi-person-x"></i>
+                                        </div>
+
+                                        <h6 class="fw-bold text-dark">
+                                            No Doctors Found
+                                        </h6>
+
+                                        <p class="text-muted small mb-0">
+                                            Add your first doctor using the registration form.
+                                        </p>
+
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- PHOTO PREVIEW -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const photoInput = document.getElementById("profilePhoto");
+    const photoPreview = document.getElementById("photoPreview");
+
+    if (!photoInput || !photoPreview) return;
+
+    let previousPhotoURL = null;
+
+    photoInput.addEventListener("change", function (event) {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png"];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG, JPEG or PNG image.");
+            photoInput.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must be less than 5 MB.");
+            photoInput.value = "";
+            return;
+        }
+
+        if (previousPhotoURL) {
+            URL.revokeObjectURL(previousPhotoURL);
+        }
+
+        previousPhotoURL = URL.createObjectURL(file);
+        photoPreview.src = previousPhotoURL;
+    });
+
+});
+</script>
+
+{% endblock %}

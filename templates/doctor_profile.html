@@ -1,0 +1,502 @@
+
+{% extends "base.html" %}
+{% block title %}CarePoint | Doctor Profile{% endblock %}
+
+{% block content %}
+<style>
+.doctor-page {
+    --green: #075c49;
+    --green-dark: #063d33;
+    --mint: #e8f5ef;
+    --ink: #183b34;
+    --muted: #81928a;
+    color: var(--ink);
+    padding: 12px 0 35px;
+}
+
+.doctor-layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 22px;
+}
+
+/* SIDEBAR */
+.doctor-sidebar {
+    background: linear-gradient(170deg, #063f34, #08745b);
+    color: white;
+    border-radius: 25px;
+    padding: 25px 16px;
+    min-height: 680px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    font-size: 23px;
+    font-weight: 800;
+    padding: 8px 12px 35px;
+}
+
+.sidebar-brand span {
+    color: #a8edc9;
+}
+
+.sidebar-label {
+    color: #a8c8bc;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    padding: 0 13px 12px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    color: #e4f5ed;
+    text-decoration: none;
+    border-radius: 13px;
+    font-size: 14px;
+    transition: .25s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: rgba(255,255,255,.17);
+    color: white;
+    transform: translateX(3px);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    background: rgba(255,255,255,.10);
+    padding: 19px;
+    border-radius: 18px;
+    color: #e1f4eb;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* MAIN */
+.doctor-main {
+    min-width: 0;
+}
+
+.doctor-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 12px;
+}
+
+.doctor-topbar h2 {
+    font-weight: 800;
+    font-size: 25px;
+    margin: 0;
+}
+
+.topbar-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.profile-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 25px;
+    padding: 28px;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(255,255,255,.85), transparent 30%),
+        linear-gradient(120deg, #dff3e8, #f5f8ee 65%, #d0eddf);
+    border: 1px solid #d7e9df;
+    box-shadow: 0 8px 25px rgba(20,83,62,.07);
+}
+
+.profile-hero:after {
+    content: "✚";
+    position: absolute;
+    right: 35px;
+    bottom: -50px;
+    font-size: 180px;
+    color: rgba(12,119,82,.07);
+    pointer-events: none;
+}
+
+.hero-content {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+.doctor-avatar {
+    width: 155px;
+    height: 155px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #0b8060, #b8e7cf);
+    border: 7px solid white;
+    box-shadow: 0 8px 25px rgba(0,70,49,.16);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: white;
+    font-size: 55px;
+    font-weight: 800;
+}
+
+.doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-details h1 {
+    font-size: clamp(23px, 3vw, 34px);
+    font-weight: 800;
+    margin: 0 0 8px;
+    color: #103d32;
+}
+
+.hero-details p {
+    color: #647c70;
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.doctor-role {
+    display: inline-block;
+    background: #c5e8d6;
+    color: #075c49;
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.profile-id {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #678276;
+}
+
+/* CARDS */
+.section-heading {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 26px 0 15px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.info-card {
+    background: white;
+    border: 1px solid #e5eee8;
+    border-radius: 19px;
+    padding: 19px;
+    box-shadow: 0 5px 18px rgba(25,75,55,.045);
+    transition: .25s;
+}
+
+.info-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(25,75,55,.09);
+}
+
+.info-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--mint);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--green);
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.info-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* UPLOAD */
+.upload-card {
+    background: linear-gradient(120deg, #073f34, #08775b);
+    color: white;
+    border-radius: 23px;
+    padding: 24px;
+    margin-top: 22px;
+}
+
+.upload-card h3 {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.upload-card p {
+    color: #c4e1d5;
+    font-size: 13px;
+}
+
+.photo-input {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    background: rgba(255,255,255,.12);
+    border: 1px dashed #a5d6c1;
+    border-radius: 12px;
+    padding: 12px;
+    color: white;
+    margin: 15px 0;
+}
+
+.upload-btn {
+    border: 0;
+    background: #c2f0d6;
+    color: #07513f;
+    border-radius: 12px;
+    padding: 11px 20px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.upload-btn:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.quick-btn {
+    text-decoration: none;
+    border: 1px solid #dceae1;
+    color: #075c49;
+    background: white;
+    padding: 12px 17px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.quick-btn:hover {
+    background: var(--mint);
+    color: #064d3c;
+}
+
+@media(max-width: 850px) {
+    .doctor-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .doctor-sidebar {
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .sidebar-brand {
+        padding: 5px 10px 15px;
+    }
+
+    .sidebar-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+    }
+
+    .sidebar-link {
+        white-space: nowrap;
+        margin: 0;
+        padding: 10px 12px;
+    }
+}
+
+@media(max-width: 550px) {
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .doctor-avatar {
+        width: 125px;
+        height: 125px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-hero {
+        padding: 22px 15px;
+    }
+
+    .doctor-topbar h2 {
+        font-size: 21px;
+    }
+}
+</style>
+
+<div class="doctor-page">
+<div class="doctor-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="doctor-sidebar">
+        <div class="sidebar-brand">♥ Care<span>Point</span></div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('doctor_profile') }}" class="sidebar-link active">
+                <span>👤</span> My Profile
+            </a>
+
+            <a href="{{ url_for('doctor_availability') }}" class="sidebar-link">
+                <span>📅</span> Availability
+            </a>
+
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <span>⌂</span> Dashboard
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div style="font-size:25px;margin-bottom:8px;">♡</div>
+            <strong>CarePoint Healthcare</strong>
+            <div>Better Care. Healthier Tomorrow.</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="doctor-main">
+
+        <div class="doctor-topbar">
+            <div>
+                <h2>Doctor Profile</h2>
+                <div class="topbar-subtitle">Manage your professional identity</div>
+            </div>
+            <span class="doctor-role">● Doctor Account</span>
+        </div>
+
+        <!-- PROFILE HERO -->
+        <section class="profile-hero">
+            <div class="hero-content">
+
+                <div class="doctor-avatar">
+                    {% if doctor.profile_photo %}
+                        <img src="{{ url_for('static', filename=doctor.profile_photo) }}"
+                             alt="Doctor Profile Photo">
+                    {% else %}
+                        {{ doctor.full_name[0]|upper }}
+                    {% endif %}
+                </div>
+
+                <div class="hero-details">
+                    <h1>{{ doctor.full_name }}</h1>
+                    <p>{{ doctor.specialization or 'Medical Professional' }}</p>
+                    <span class="doctor-role">Healthcare Professional</span>
+                    <div class="profile-id">
+                        Doctor ID: #{{ doctor.id }}
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- INFORMATION -->
+        <h3 class="section-heading">Professional Information</h3>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <div class="info-icon">👤</div>
+                <div class="info-label">Full Name</div>
+                <div class="info-value">{{ doctor.full_name }}</div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">🩺</div>
+                <div class="info-label">Specialization</div>
+                <div class="info-value">{{ doctor.specialization or 'Not added' }}</div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">✉</div>
+                <div class="info-label">Email Address</div>
+                <div class="info-value">{{ doctor.email }}</div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">☎</div>
+                <div class="info-label">Phone Number</div>
+                <div class="info-value">{{ doctor.phone or 'Not added' }}</div>
+            </div>
+
+        </div>
+
+        <!-- PHOTO UPLOAD -->
+        <section class="upload-card">
+            <h3>📸 Update Profile Photograph</h3>
+            <p>Upload a clear, professional photograph for your CarePoint profile.</p>
+
+            <form method="POST"
+                  action="{{ url_for('doctor_profile') }}"
+                  enctype="multipart/form-data">
+
+                <input type="file"
+                       name="profile_photo"
+                       class="photo-input"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       required>
+
+                <button type="submit" class="upload-btn">
+                    Upload New Photo →
+                </button>
+            </form>
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <h3 class="section-heading">Quick Access</h3>
+
+        <div class="quick-actions">
+            <a href="{{ url_for('dashboard') }}" class="quick-btn">
+                🏠 Dashboard
+            </a>
+
+            <a href="{{ url_for('doctor_availability') }}" class="quick-btn">
+                📅 Manage Availability
+            </a>
+        </div>
+
+    </main>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+{% block title %}Login | CarePoint{% endblock %}
+
+{% block content %}
+
+<div class="cp-auth-page">
+    <div class="cp-auth-shell">
+
+        <section class="cp-auth-welcome">
+            <a href="{{ url_for('home') }}" class="cp-auth-brand">
+                <span class="cp-brand-symbol">+</span>
+                CarePoint
+            </a>
+
+            <div class="cp-auth-welcome-content">
+                <span class="cp-auth-eyebrow">YOUR HEALTH, OUR PRIORITY</span>
+                <h1>Welcome to better healthcare.</h1>
+                <p>
+                    Your healthcare journey, appointments and care
+                    services — all in one convenient place.
+                </p>
+
+                <div class="cp-auth-art" aria-hidden="true">
+                    <div class="cp-auth-art-circle"></div>
+                    <div class="cp-auth-art-cross">+</div>
+                    <div class="cp-auth-art-heart">♡</div>
+
+                    <div class="cp-auth-mini-card cp-auth-mini-one">
+                        <span class="cp-mini-icon">✓</span>
+                        <span>
+                            <strong>Secure access</strong>
+                            <small>Your CarePoint account</small>
+                        </span>
+                    </div>
+
+                    <div class="cp-auth-mini-card cp-auth-mini-two">
+                        <span class="cp-mini-icon">✚</span>
+                        <span>
+                            <strong>Patient-focused</strong>
+                            <small>Care made convenient</small>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cp-auth-welcome-footer">
+                Caring for you, every step of the way.
+            </div>
+        </section>
+
+        <section class="cp-auth-form-panel">
+            <div class="cp-auth-form-inner">
+
+                <div class="cp-auth-mobile-brand">
+                    <span class="cp-brand-symbol">+</span>
+                    CarePoint
+                </div>
+
+                <div class="cp-auth-form-heading">
+                    <span class="cp-form-label">YOUR ACCOUNT</span>
+                    <h2>Welcome back!</h2>
+                    <p>Enter your credentials to sign in.</p>
+                </div>
+
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="login-email" class="form-label">
+                            Email address
+                        </label>
+
+                        <div class="cp-input-wrap">
+                            <span class="cp-input-icon" aria-hidden="true">✉</span>
+                            <input
+                                id="login-email"
+                                class="form-control cp-auth-input"
+                                type="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label for="login-password" class="form-label">
+                                Password
+                            </label>
+
+                            <a href="{{ url_for('forgot_password') }}"
+                               class="cp-forgot-link">
+                                Forgot Password?
+                            </a>
+                        </div>
+
+                        <div class="cp-input-wrap">
+                            <span class="cp-input-icon" aria-hidden="true">♙</span>
+
+                            <input
+                                id="login-password"
+                                class="form-control cp-auth-input cp-password-input"
+                                type="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                class="cp-password-toggle"
+                                type="button"
+                                id="togglePassword"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary cp-login-btn w-100">
+                        Sign In <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <div class="cp-auth-divider">
+                    <span>NEW TO CAREPOINT?</span>
+                </div>
+
+                <a href="{{ url_for('register') }}"
+                   class="btn cp-register-link w-100">
+                    Create a patient account
+                </a>
+
+                <div class="cp-auth-security">
+                    <span aria-hidden="true">✓</span>
+                    Sign in using your registered account credentials.
+                </div>
+
+                <a href="{{ url_for('home') }}" class="cp-back-home">
+                    ← Back to Home
+                </a>
+
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+.cp-forgot-link {
+    color: #168b70;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+.cp-forgot-link:hover {
+    color: #0d604e;
+    text-decoration: underline;
+}
+</style>
+
+<script>
+(function () {
+    const toggle = document.getElementById("togglePassword");
+    const password = document.getElementById("login-password");
+
+    if (!toggle || !password) return;
+
+    toggle.addEventListener("click", function () {
+        const showing = password.type === "password";
+
+        password.type = showing ? "text" : "password";
+        toggle.textContent = showing ? "Hide" : "Show";
+        toggle.setAttribute(
+            "aria-label",
+            showing ? "Hide password" : "Show password"
+        );
+        toggle.setAttribute("aria-pressed", String(showing));
+    });
+})();
+</script>
+
+{% endblock %}

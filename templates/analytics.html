@@ -1,0 +1,554 @@
+
+{% extends "base.html" %}
+{% block title %}Hospital Analytics | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+    .analytics-page {
+        padding: 25px 0 45px;
+    }
+
+    .analytics-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 35px;
+        border-radius: 25px;
+        color: white;
+        background: linear-gradient(120deg,#064e3b,#047857,#10b981);
+        box-shadow: 0 15px 40px rgba(4,120,87,.17);
+    }
+
+    .analytics-hero::before {
+        content: "";
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        right: -70px;
+        top: -120px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.09);
+    }
+
+    .analytics-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .analytics-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        background: rgba(255,255,255,.17);
+        border: 1px solid rgba(255,255,255,.2);
+        font-size: 27px;
+        margin-bottom: 17px;
+    }
+
+    .analytics-hero p {
+        color: rgba(255,255,255,.78);
+        margin-bottom: 0;
+    }
+
+    .analytics-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.2);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .analytics-live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #6ee7b7;
+        box-shadow: 0 0 9px #6ee7b7;
+    }
+
+    .analytics-stat-card {
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        padding: 21px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.88);
+        border: 1px solid #e1eee7;
+        box-shadow: 0 10px 28px rgba(15,23,42,.045);
+        transition: .25s;
+    }
+
+    .analytics-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 32px rgba(15,23,42,.08);
+    }
+
+    .analytics-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .analytics-stat-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        font-size: 21px;
+    }
+
+    .stat-total { background:#d1fae5; color:#047857; }
+    .stat-pending { background:#fef3c7; color:#b45309; }
+    .stat-approved { background:#dbeafe; color:#1d4ed8; }
+    .stat-completed { background:#ccfbf1; color:#0f766e; }
+    .stat-cancelled { background:#fee2e2; color:#b91c1c; }
+
+    .analytics-stat-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 6px;
+    }
+
+    .analytics-stat-value {
+        font-size: 29px;
+        font-weight: 800;
+        color: #12372d;
+        line-height: 1.2;
+    }
+
+    .analytics-stat-caption {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 7px;
+    }
+
+    .analytics-panel {
+        height: 100%;
+        padding: 24px;
+        border-radius: 21px;
+        background: rgba(255,255,255,.88);
+        border: 1px solid #e1eee7;
+        box-shadow: 0 12px 30px rgba(15,23,42,.045);
+        backdrop-filter: blur(12px);
+    }
+
+    .analytics-panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .analytics-panel-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #d1fae5;
+        color: #047857;
+        font-size: 20px;
+    }
+
+    .analytics-panel-heading h5 {
+        font-weight: 800;
+        color: #12372d;
+        margin-bottom: 3px;
+    }
+
+    .analytics-panel-heading small {
+        color: #94a3b8;
+    }
+
+    .analytics-chart-container {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    .analytics-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .analytics-table thead th {
+        background: #ecfdf5;
+        color: #065f46;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        padding: 15px 17px;
+        border-bottom: 1px solid #d1fae5;
+        white-space: nowrap;
+    }
+
+    .analytics-table tbody td {
+        padding: 15px 17px;
+        color: #475569;
+        border-color: #edf3ef;
+    }
+
+    .analytics-table tbody tr:hover {
+        background: #f0fdf7;
+    }
+
+    .analytics-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 9px;
+        background: #d1fae5;
+        color: #047857;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .analytics-empty {
+        padding: 28px !important;
+        text-align: center;
+        color: #94a3b8 !important;
+    }
+
+    .analytics-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: #047857;
+        font-weight: 700;
+        padding: 10px 16px;
+        border: 1px solid #a7f3d0;
+        border-radius: 12px;
+        background: #ecfdf5;
+        transition: .2s;
+    }
+
+    .analytics-back:hover {
+        color: white;
+        background: #047857;
+    }
+
+    @media(max-width:768px) {
+        .analytics-hero { padding: 26px 22px; }
+        .analytics-panel { padding: 18px; }
+        .analytics-chart-container { height: 240px; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+        .analytics-stat-card { transition:none; }
+    }
+</style>
+
+<div class="container analytics-page">
+
+    <!-- HERO -->
+    <section class="analytics-hero mb-4">
+        <div class="analytics-hero-content">
+            <div class="analytics-icon">📊</div>
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <h2 class="fw-bold mb-2">Hospital Analytics</h2>
+                    <p>Monitor appointments, hospital activity and doctor specialization insights.</p>
+                </div>
+
+                <span class="analytics-live">
+                    <span class="analytics-live-dot"></span>
+                    Analytics Overview
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <div class="row g-3 mb-4">
+
+        {% for label, value, icon, color, caption in [
+            ('Total Appointments', totals.total, '📅', 'stat-total', 'Overall appointments'),
+            ('Pending', totals.pending, '⏳', 'stat-pending', 'Awaiting action'),
+            ('Approved', totals.approved, '✓', 'stat-approved', 'Approved appointments'),
+            ('Completed', totals.completed, '✚', 'stat-completed', 'Successfully completed'),
+            ('Cancelled', totals.cancelled, '✕', 'stat-cancelled', 'Cancelled appointments')
+        ] %}
+
+        <div class="col-6 col-md-4 col-lg">
+            <div class="analytics-stat-card">
+                <div class="analytics-stat-top">
+                    <div class="analytics-stat-icon {{ color }}">{{ icon }}</div>
+                    <span class="text-secondary small">#</span>
+                </div>
+
+                <div class="analytics-stat-label">{{ label }}</div>
+                <div class="analytics-stat-value">{{ value }}</div>
+                <div class="analytics-stat-caption">{{ caption }}</div>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row g-4 mb-4">
+
+        <!-- DAILY APPOINTMENTS CHART -->
+        <div class="col-lg-7">
+            <div class="analytics-panel">
+
+                <div class="analytics-panel-heading">
+                    <div class="analytics-panel-icon">📈</div>
+                    <div>
+                        <h5>Daily Appointments</h5>
+                        <small>Appointment activity by date</small>
+                    </div>
+                </div>
+
+                <div class="analytics-chart-container">
+                    <canvas id="dailyAppointmentsChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SPECIALIZATION CHART -->
+        <div class="col-lg-5">
+            <div class="analytics-panel">
+
+                <div class="analytics-panel-heading">
+                    <div class="analytics-panel-icon">🩺</div>
+                    <div>
+                        <h5>Doctor Specializations</h5>
+                        <small>Appointments by specialization</small>
+                    </div>
+                </div>
+
+                <div class="analytics-chart-container">
+                    <canvas id="specializationChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DAILY TABLE -->
+    <div class="analytics-panel mb-4">
+
+        <div class="analytics-panel-heading">
+            <div class="analytics-panel-icon">📆</div>
+            <div>
+                <h5>Daily Appointment Records</h5>
+                <small>Detailed appointment statistics</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table analytics-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Total Appointments</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in daily %}
+                    <tr>
+                        <td class="fw-semibold">{{ item.day }}</td>
+                        <td>
+                            <span class="analytics-number">{{ item.total }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="analytics-empty">
+                            No appointment data available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- SPECIALIZATION TABLE -->
+    <div class="analytics-panel mb-4">
+
+        <div class="analytics-panel-heading">
+            <div class="analytics-panel-icon">👨‍⚕️</div>
+            <div>
+                <h5>Specialization Statistics</h5>
+                <small>Doctor-wise specialization appointment records</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table analytics-table">
+                <thead>
+                    <tr>
+                        <th>Specialization</th>
+                        <th>Total Appointments</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in specializations %}
+                    <tr>
+                        <td class="fw-semibold">{{ item.specialization }}</td>
+                        <td>
+                            <span class="analytics-number">{{ item.total }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="analytics-empty">
+                            No specialization data available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- BACK -->
+    <a href="{{ url_for('dashboard') }}" class="analytics-back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const dailyLabels = [
+        {% for item in daily %}
+            {{ item.day | string | tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const dailyValues = [
+        {% for item in daily %}
+            {{ item.total | int }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const specializationLabels = [
+        {% for item in specializations %}
+            {{ item.specialization | string | tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const specializationValues = [
+        {% for item in specializations %}
+            {{ item.total | int }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    // DAILY APPOINTMENTS
+    const dailyCanvas = document.getElementById("dailyAppointmentsChart");
+
+    if (dailyCanvas) {
+        new Chart(dailyCanvas, {
+            type: "bar",
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: "Appointments",
+                    data: dailyValues,
+                    backgroundColor: "rgba(16,185,129,0.72)",
+                    borderColor: "#059669",
+                    borderWidth: 1,
+                    borderRadius: 7,
+                    maxBarThickness: 38
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        grid: {
+                            color: "#edf3ef"
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // SPECIALIZATION DOUGHNUT
+    const specializationCanvas = document.getElementById("specializationChart");
+
+    if (specializationCanvas) {
+        new Chart(specializationCanvas, {
+            type: "doughnut",
+            data: {
+                labels: specializationLabels,
+                datasets: [{
+                    data: specializationValues,
+                    backgroundColor: [
+                        "#059669",
+                        "#34d399",
+                        "#0f766e",
+                        "#6ee7b7",
+                        "#a7f3d0",
+                        "#047857",
+                        "#99f6e4"
+                    ],
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+{% endblock %}

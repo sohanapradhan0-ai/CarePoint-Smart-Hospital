@@ -1,0 +1,393 @@
+
+{% extends "base.html" %}
+{% block title %}Reschedule Appointment | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+.cp-reschedule {
+    color: #173f35;
+}
+
+.cp-reschedule .reschedule-shell {
+    max-width: 850px;
+    margin: 15px auto 40px;
+    overflow: hidden;
+    border-radius: 26px;
+    background: #fff;
+    border: 1px solid #e4f0e8;
+    box-shadow: 0 20px 55px rgba(20,80,55,.08);
+}
+
+.cp-reschedule .reschedule-header {
+    position: relative;
+    overflow: hidden;
+    padding: 32px 36px;
+    color: white;
+    background: linear-gradient(120deg, #075b4c, #099879);
+}
+
+.cp-reschedule .reschedule-header::after {
+    content: "↻";
+    position: absolute;
+    right: 30px;
+    top: -55px;
+    font-size: 190px;
+    line-height: 1;
+    color: rgba(255,255,255,.08);
+}
+
+.cp-reschedule .header-label {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50px;
+    background: rgba(255,255,255,.1);
+    color: #c9f8e3;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.cp-reschedule .reschedule-header h2 {
+    margin: 15px 0 7px;
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -.8px;
+}
+
+.cp-reschedule .reschedule-header p {
+    margin: 0;
+    color: rgba(255,255,255,.77);
+    font-size: 13px;
+}
+
+.cp-reschedule .reschedule-body {
+    padding: 32px 36px;
+}
+
+.cp-reschedule .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 19px;
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.cp-reschedule .heading-icon {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #e2f8ec;
+    color: #087f68;
+}
+
+.cp-reschedule .appointment-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    padding: 18px;
+    margin-bottom: 30px;
+    border: 1px solid #dcefe4;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #f2fbf6, #eaf8f0);
+}
+
+.cp-reschedule .summary-item {
+    padding: 5px;
+}
+
+.cp-reschedule .summary-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #80958a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.cp-reschedule .summary-value {
+    color: #155443;
+    font-size: 14px;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.cp-reschedule .field-group {
+    margin-bottom: 22px;
+}
+
+.cp-reschedule .field-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #34594c;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.cp-reschedule .required-mark {
+    color: #d36c6c;
+}
+
+.cp-reschedule .form-control {
+    min-height: 49px;
+    padding: 12px 14px;
+    border: 1px solid #e1ede5;
+    border-radius: 12px;
+    background: #f9fcfa;
+    color: #254c3e;
+    font-size: 13px;
+    box-shadow: none;
+    transition: .25s ease;
+}
+
+.cp-reschedule .form-control:focus {
+    border-color: #55bd96;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(8,127,104,.09);
+}
+
+.cp-reschedule .field-hint {
+    margin-top: 7px;
+    color: #91a097;
+    font-size: 10px;
+}
+
+.cp-reschedule .reschedule-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid #dcefe4;
+    border-radius: 13px;
+    background: #f1faf5;
+    color: #648073;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.cp-reschedule .tip-icon {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #ddf6e8;
+    color: #087f68;
+}
+
+.cp-reschedule .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.cp-reschedule .btn-reschedule {
+    min-height: 47px;
+    padding: 12px 23px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #099879, #056451);
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(8,127,104,.17);
+    transition: .3s ease;
+}
+
+.cp-reschedule .btn-reschedule:hover {
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(8,127,104,.24);
+}
+
+.cp-reschedule .btn-cancel {
+    min-height: 47px;
+    padding: 12px 22px;
+    border: 1px solid #dcebe2;
+    border-radius: 12px;
+    background: white;
+    color: #537365;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.cp-reschedule .btn-cancel:hover {
+    background: #f1faf5;
+    color: #087f68;
+}
+
+@media(max-width: 576px) {
+    .cp-reschedule .reschedule-header {
+        padding: 27px 22px;
+    }
+
+    .cp-reschedule .reschedule-body {
+        padding: 25px 20px;
+    }
+
+    .cp-reschedule .appointment-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cp-reschedule .summary-item {
+        padding: 8px;
+        border-bottom: 1px solid #e2eee6;
+    }
+
+    .cp-reschedule .summary-item:last-child {
+        border-bottom: 0;
+    }
+
+    .cp-reschedule .action-buttons > * {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="cp-reschedule">
+
+    <div class="reschedule-shell">
+
+        <!-- HEADER -->
+        <div class="reschedule-header">
+
+            <div class="header-label">
+                ✦ APPOINTMENT MANAGEMENT
+            </div>
+
+            <h2>Reschedule your visit.</h2>
+
+            <p>
+                Plans changed? Choose a new date and time for your appointment.
+            </p>
+
+        </div>
+
+        <div class="reschedule-body">
+
+            <!-- CURRENT APPOINTMENT -->
+            <div class="section-heading">
+                <div class="heading-icon">▤</div>
+                Current Appointment Details
+            </div>
+
+            <div class="appointment-summary">
+
+                <div class="summary-item">
+                    <span class="summary-label">Appointment ID</span>
+                    <div class="summary-value">#{{ appointment.id }}</div>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Current Date</span>
+                    <div class="summary-value">
+                        {{ appointment.appointment_date }}
+                    </div>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Current Time</span>
+                    <div class="summary-value">
+                        {{ appointment.appointment_time }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- NEW SCHEDULE -->
+            <div class="section-heading">
+                <div class="heading-icon">◷</div>
+                Select New Schedule
+            </div>
+
+            <form method="POST">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="field-group">
+
+                            <label class="field-label" for="appointment_date">
+                                New Appointment Date
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                name="appointment_date"
+                                id="appointment_date"
+                                class="form-control"
+                                required
+                            >
+
+                            <div class="field-hint">
+                                Choose your preferred new date.
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="field-group">
+
+                            <label class="field-label" for="appointment_time">
+                                New Appointment Time
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="time"
+                                name="appointment_time"
+                                id="appointment_time"
+                                class="form-control"
+                                required
+                            >
+
+                            <div class="field-hint">
+                                Choose your preferred new time.
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="reschedule-tip">
+                    <div class="tip-icon">✦</div>
+
+                    <div>
+                        <strong>Schedule update</strong><br>
+                        Please verify your new date and time before submitting.
+                        Your rescheduling request will be processed by CarePoint.
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+
+                    <button type="submit" class="btn btn-reschedule">
+                        Confirm New Schedule →
+                    </button>
+
+                    <a href="{{ url_for('dashboard') }}"
+                       class="btn btn-cancel">
+                        ← Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

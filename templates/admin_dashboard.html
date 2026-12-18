@@ -1,0 +1,734 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Command Center | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+.ad-dashboard {
+    padding: 15px 0 40px;
+    color: #173d30;
+}
+
+.ad-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px;
+    border-radius: 25px;
+    color: white;
+    background: linear-gradient(120deg, #064e3b, #047857 55%, #10b981);
+    box-shadow: 0 18px 40px rgba(4,120,87,.18);
+}
+
+.ad-hero::before,
+.ad-hero::after {
+    content: "";
+    position: absolute;
+    border: 28px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+}
+
+.ad-hero::before {
+    width: 250px;
+    height: 250px;
+    right: -55px;
+    top: -120px;
+}
+
+.ad-hero::after {
+    width: 150px;
+    height: 150px;
+    right: 130px;
+    bottom: -115px;
+}
+
+.ad-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.ad-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.15);
+    color: #d1fae5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.ad-hero h2 {
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 850;
+    margin: 16px 0 7px;
+}
+
+.ad-hero p {
+    color: rgba(255,255,255,.78);
+    margin: 0;
+    font-size: 14px;
+}
+
+.ad-hero-icon {
+    width: 78px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.2);
+    font-size: 36px;
+    position: relative;
+    z-index: 1;
+}
+
+.ad-stat {
+    height: 100%;
+    padding: 21px;
+    border: 1px solid #e5f0e9;
+    border-radius: 21px;
+    background: rgba(255,255,255,.91);
+    box-shadow: 0 9px 25px rgba(15,75,57,.055);
+    transition: .25s ease;
+}
+
+.ad-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(15,75,57,.11);
+}
+
+.ad-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.ad-stat-label {
+    color: #82938d;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.ad-stat-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    font-size: 21px;
+}
+
+.ad-stat h2 {
+    margin: 0;
+    color: #123b30;
+    font-size: 31px;
+    font-weight: 850;
+}
+
+.ad-stat-footer {
+    margin-top: 7px;
+    color: #8a9a93;
+    font-size: 11px;
+}
+
+.ad-icon-patients {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.ad-icon-doctors {
+    color: #6d28d9;
+    background: #ede9fe;
+}
+
+.ad-icon-appointments {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.ad-icon-pending {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.ad-section {
+    overflow: hidden;
+    border: 1px solid #e5f0e9;
+    border-radius: 22px;
+    background: rgba(255,255,255,.92);
+    box-shadow: 0 10px 28px rgba(15,75,57,.055);
+}
+
+.ad-section-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #edf4ef;
+}
+
+.ad-section-header h5 {
+    color: #123b30;
+    font-weight: 850;
+    margin: 0;
+}
+
+.ad-section-header p {
+    color: #82938d;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.ad-section-body {
+    padding: 22px 24px;
+}
+
+.ad-action {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    padding: 18px;
+    border: 1px solid #e2eee6;
+    border-radius: 17px;
+    text-decoration: none;
+    color: #173d30;
+    background: linear-gradient(135deg, #ffffff, #f5fcf7);
+    transition: .25s ease;
+}
+
+.ad-action:hover {
+    color: #047857;
+    border-color: #86efac;
+    background: #f0fdf4;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(4,120,87,.09);
+}
+
+.ad-action-icon {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: #d1fae5;
+    color: #047857;
+    font-size: 22px;
+}
+
+.ad-action strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.ad-action small {
+    display: block;
+    margin-top: 4px;
+    color: #82938d;
+    font-size: 11px;
+}
+
+.ad-action-arrow {
+    margin-left: auto;
+    color: #10b981;
+    font-size: 20px;
+    transition: .2s;
+}
+
+.ad-action:hover .ad-action-arrow {
+    transform: translateX(4px);
+}
+
+.ad-view-all {
+    border: 1px solid #a7f3d0;
+    border-radius: 30px;
+    padding: 8px 15px;
+    color: #047857;
+    background: #ecfdf5;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.ad-view-all:hover {
+    color: white;
+    background: #047857;
+    border-color: #047857;
+}
+
+.ad-table {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.ad-table thead th {
+    padding: 15px 16px;
+    background: #f0fdf4;
+    color: #668277;
+    border-bottom: 1px solid #e2eee6;
+    font-size: 10px;
+    font-weight: 850;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.ad-table tbody td {
+    padding: 16px;
+    vertical-align: middle;
+    color: #426257;
+    font-size: 12px;
+    border-color: #edf4ef;
+}
+
+.ad-table tbody tr:hover {
+    background: #f7fdf9;
+}
+
+.ad-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #234b3d;
+    font-weight: 750;
+}
+
+.ad-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #d1fae5;
+    color: #047857;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.ad-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.ad-pending {
+    color: #a16207;
+    background: #fef3c7;
+}
+
+.ad-approved {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.ad-completed {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.ad-cancelled {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.ad-other {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.ad-empty {
+    padding: 50px 15px !important;
+    text-align: center;
+}
+
+.ad-empty-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: auto;
+    border-radius: 20px;
+    background: #ecfdf5;
+    color: #10b981;
+    font-size: 28px;
+}
+
+@media(max-width: 576px) {
+    .ad-hero {
+        padding: 23px;
+    }
+
+    .ad-hero h2 {
+        font-size: 24px;
+    }
+
+    .ad-hero-icon {
+        display: none;
+    }
+
+    .ad-stat {
+        padding: 15px;
+    }
+
+    .ad-stat h2 {
+        font-size: 25px;
+    }
+
+    .ad-stat-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 18px;
+    }
+
+    .ad-section-header,
+    .ad-section-body {
+        padding: 17px;
+    }
+}
+</style>
+
+<div class="ad-dashboard">
+
+    <!-- HERO -->
+    <section class="ad-hero mb-4">
+
+        <div class="d-flex justify-content-between align-items-center gap-3 ad-hero-content">
+
+            <div>
+                <span class="ad-label">
+                    <i class="bi bi-shield-check"></i>
+                    CAREPOINT / ADMINISTRATION
+                </span>
+
+                <h2>Hospital Command Center</h2>
+
+                <p>
+                    Monitor hospital activities and manage your healthcare operations.
+                </p>
+            </div>
+
+            <div class="ad-hero-icon">
+                <i class="bi bi-hospital"></i>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <!-- PATIENTS -->
+        <div class="col-6 col-xl-3">
+            <div class="ad-stat">
+
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Total Patients</span>
+
+                    <div class="ad-stat-icon ad-icon-patients">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+
+                <h2>{{ stats.patients }}</h2>
+
+                <div class="ad-stat-footer">
+                    <i class="bi bi-person-check me-1"></i>
+                    Registered patients
+                </div>
+
+            </div>
+        </div>
+
+        <!-- DOCTORS -->
+        <div class="col-6 col-xl-3">
+            <div class="ad-stat">
+
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Total Doctors</span>
+
+                    <div class="ad-stat-icon ad-icon-doctors">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                </div>
+
+                <h2>{{ stats.doctors }}</h2>
+
+                <div class="ad-stat-footer">
+                    <i class="bi bi-heart-pulse me-1"></i>
+                    Medical professionals
+                </div>
+
+            </div>
+        </div>
+
+        <!-- APPOINTMENTS -->
+        <div class="col-6 col-xl-3">
+            <div class="ad-stat">
+
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Appointments</span>
+
+                    <div class="ad-stat-icon ad-icon-appointments">
+                        <i class="bi bi-calendar2-check-fill"></i>
+                    </div>
+                </div>
+
+                <h2>{{ stats.appointments }}</h2>
+
+                <div class="ad-stat-footer">
+                    <i class="bi bi-calendar-event me-1"></i>
+                    Total bookings
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PENDING -->
+        <div class="col-6 col-xl-3">
+            <div class="ad-stat">
+
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Pending Requests</span>
+
+                    <div class="ad-stat-icon ad-icon-pending">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                </div>
+
+                <h2>{{ stats.pending }}</h2>
+
+                <div class="ad-stat-footer">
+                    <i class="bi bi-clock-history me-1"></i>
+                    Awaiting approval
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <section class="mb-4">
+
+        <div class="mb-3">
+            <h5 class="fw-bold mb-1" style="color:#123b30;">
+                Quick Actions
+            </h5>
+
+            <small class="text-secondary">
+                Manage hospital operations from one place
+            </small>
+        </div>
+
+        <div class="row g-3">
+
+            <!-- MANAGE DOCTORS -->
+            <div class="col-md-6">
+
+                <a href="{{ url_for('manage_doctors') }}" class="ad-action">
+
+                    <div class="ad-action-icon">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+
+                    <div>
+                        <strong>Manage Doctors</strong>
+                        <small>Add and manage doctor profiles</small>
+                    </div>
+
+                    <span class="ad-action-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </a>
+
+            </div>
+
+            <!-- MANAGE APPOINTMENTS -->
+            <div class="col-md-6">
+
+                <a href="{{ url_for('manage_appointments') }}" class="ad-action">
+
+                    <div class="ad-action-icon">
+                        <i class="bi bi-calendar2-week-fill"></i>
+                    </div>
+
+                    <div>
+                        <strong>Manage Appointments</strong>
+                        <small>Review and manage patient bookings</small>
+                    </div>
+
+                    <span class="ad-action-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- RECENT APPOINTMENTS -->
+    <section class="ad-section">
+
+        <div class="ad-section-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h5>
+                    <i class="bi bi-calendar-check me-2" style="color:#059669;"></i>
+                    Recent Appointments
+                </h5>
+
+                <p>Hospital appointment overview</p>
+            </div>
+
+            <a
+                href="{{ url_for('manage_appointments') }}"
+                class="ad-view-all"
+            >
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table ad-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for a in appointments %}
+
+                    <tr>
+
+                        <!-- PATIENT -->
+                        <td>
+                            <div class="ad-person">
+
+                                <div class="ad-avatar">
+                                    {{ a.patient_name[:1]|upper }}
+                                </div>
+
+                                {{ a.patient_name }}
+
+                            </div>
+                        </td>
+
+                        <!-- DOCTOR -->
+                        <td>
+                            <div class="fw-semibold">
+                                Dr. {{ a.doctor_name }}
+                            </div>
+                        </td>
+
+                        <!-- DATE -->
+                        <td>
+                            <i class="bi bi-calendar3 me-1 text-success"></i>
+                            {{ a.appointment_date }}
+                        </td>
+
+                        <!-- TIME -->
+                        <td>
+                            <i class="bi bi-clock me-1 text-success"></i>
+                            {{ a.appointment_time }}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+
+                            {% if a.status == 'Pending' %}
+
+                                <span class="ad-status ad-pending">
+                                    <i class="bi bi-hourglass-split"></i>
+                                    Pending
+                                </span>
+
+                            {% elif a.status == 'Approved' %}
+
+                                <span class="ad-status ad-approved">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Approved
+                                </span>
+
+                            {% elif a.status == 'Completed' %}
+
+                                <span class="ad-status ad-completed">
+                                    <i class="bi bi-check2-all"></i>
+                                    Completed
+                                </span>
+
+                            {% elif a.status == 'Cancelled' %}
+
+                                <span class="ad-status ad-cancelled">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Cancelled
+                                </span>
+
+                            {% else %}
+
+                                <span class="ad-status ad-other">
+                                    {{ a.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="ad-empty">
+
+                            <div class="ad-empty-icon mb-3">
+                                <i class="bi bi-calendar-x"></i>
+                            </div>
+
+                            <h6 class="fw-bold text-dark">
+                                No Appointments Yet
+                            </h6>
+
+                            <p class="text-muted small mb-0">
+                                New patient bookings will appear here.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

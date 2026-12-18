@@ -1,0 +1,435 @@
+
+{% extends "base.html" %}
+{% block title %}Patient Registration | CarePoint{% endblock %}
+
+{% block content %}
+<div class="cp-auth-page">
+    <div class="cp-auth-shell">
+
+        <section class="cp-auth-welcome">
+            <a href="{{ url_for('home') }}" class="cp-auth-brand">
+                <span class="cp-auth-brand-icon">+</span>
+                <span>CarePoint</span>
+            </a>
+
+            <div class="cp-auth-welcome-content">
+                <span class="cp-auth-tag">YOUR HEALTH, OUR PRIORITY</span>
+
+                <h1>Your health journey starts here.</h1>
+
+                <p>
+                    Create your patient account to request appointments,
+                    manage visits, and stay connected with your healthcare team.
+                </p>
+
+                <div class="cp-auth-benefit">
+                    <span class="cp-auth-check">✓</span>
+                    <div>
+                        <strong>Easy Appointment Booking</strong>
+                        <small>Request hospital appointments online.</small>
+                    </div>
+                </div>
+
+                <div class="cp-auth-benefit">
+                    <span class="cp-auth-check">✓</span>
+                    <div>
+                        <strong>Manage Your Visits</strong>
+                        <small>Keep track of your appointment details.</small>
+                    </div>
+                </div>
+
+                <div class="cp-auth-benefit">
+                    <span class="cp-auth-check">✓</span>
+                    <div>
+                        <strong>Care Made Simpler</strong>
+                        <small>Access your patient dashboard after login.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cp-auth-decoration cp-auth-decoration-one"></div>
+            <div class="cp-auth-decoration cp-auth-decoration-two"></div>
+
+            <div class="cp-auth-bottom">
+                <span>♥</span> Caring for you, every step of the way.
+            </div>
+        </section>
+
+        <section class="cp-auth-form-panel">
+
+            <div class="cp-auth-mobile-brand">
+                <span class="cp-auth-brand-icon">+</span>
+                <span>CarePoint</span>
+            </div>
+
+            <div class="cp-auth-form-heading">
+                <span class="cp-auth-tag cp-auth-tag-light">PATIENT REGISTRATION</span>
+                <h2>Create your account</h2>
+                <p>Enter your details to get started with CarePoint.</p>
+            </div>
+
+            <form method="POST" class="cp-auth-form" id="registerForm">
+
+                <div class="mb-4">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <div class="cp-auth-input-wrap">
+                        <span class="cp-auth-input-icon">♙</span>
+                        <input
+                            id="full_name"
+                            class="form-control cp-auth-input"
+                            type="text"
+                            name="full_name"
+                            maxlength="100"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="cp-auth-input-wrap">
+                        <span class="cp-auth-input-icon">✉</span>
+                        <input
+                            id="email"
+                            class="form-control cp-auth-input"
+                            type="email"
+                            name="email"
+                            maxlength="150"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="password" class="form-label">Password</label>
+
+                    <div class="cp-auth-input-wrap">
+                        <span class="cp-auth-input-icon">♙</span>
+
+                        <input
+                            id="password"
+                            class="form-control cp-auth-input cp-auth-password-input"
+                            type="password"
+                            name="password"
+                            minlength="8"
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="cp-auth-password-toggle"
+                            id="toggleRegisterPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >Show</button>
+                    </div>
+
+                    <!-- Password Strength -->
+                    <div class="cp-password-strength" id="passwordStrength" hidden>
+
+                        <div class="cp-strength-heading">
+                            <span>Password strength</span>
+                            <strong id="strengthText">Weak</strong>
+                        </div>
+
+                        <div class="cp-strength-track">
+                            <div class="cp-strength-fill" id="strengthBar"></div>
+                        </div>
+
+                        <div class="cp-password-rules">
+
+                            <div class="cp-rule" id="ruleLength">
+                                <span>○</span> At least 8 characters
+                            </div>
+
+                            <div class="cp-rule" id="ruleUpper">
+                                <span>○</span> One uppercase letter (A-Z)
+                            </div>
+
+                            <div class="cp-rule" id="ruleLower">
+                                <span>○</span> One lowercase letter (a-z)
+                            </div>
+
+                            <div class="cp-rule" id="ruleNumber">
+                                <span>○</span> One number (0-9)
+                            </div>
+
+                            <div class="cp-rule" id="ruleSpecial">
+                                <span>○</span> One special character (!@#$)
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <small class="cp-auth-help" id="passwordHelp">
+                        Use at least 8 characters for your password.
+                    </small>
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary cp-auth-submit"
+                    id="registerSubmit"
+                >
+                    Create Patient Account <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="cp-auth-divider">
+                <span>Already have an account?</span>
+            </div>
+
+            <a href="{{ url_for('login') }}" class="cp-auth-secondary-link">
+                Login to CarePoint
+            </a>
+
+            <p class="cp-auth-privacy">
+                Your account details should be kept private.
+            </p>
+
+        </section>
+    </div>
+</div>
+
+<style>
+/* PASSWORD STRENGTH */
+
+.cp-password-strength {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f7faf9;
+    border: 1px solid #e3ece8;
+    border-radius: 13px;
+}
+
+.cp-strength-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #63766f;
+    font-weight: 600;
+}
+
+.cp-strength-heading strong {
+    color: #dc5555;
+    font-size: 12px;
+}
+
+.cp-strength-track {
+    height: 6px;
+    background: #e5ebe8;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 13px;
+}
+
+.cp-strength-fill {
+    height: 100%;
+    width: 0%;
+    background: #dc5555;
+    border-radius: 20px;
+    transition: width .3s ease, background .3s ease;
+}
+
+.cp-password-rules {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.cp-rule {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #87948e;
+    font-size: 12px;
+    transition: color .2s ease;
+}
+
+.cp-rule span {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.cp-rule.valid {
+    color: #168b70;
+}
+
+.cp-rule.valid span {
+    color: #168b70;
+}
+
+.cp-rule.invalid {
+    color: #dc5555;
+}
+
+.cp-strength-heading strong.fair {
+    color: #d98b24;
+}
+
+.cp-strength-heading strong.good {
+    color: #168b70;
+}
+
+.cp-strength-heading strong.strong {
+    color: #087653;
+}
+
+.cp-auth-submit:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("toggleRegisterPassword");
+    const strengthBox = document.getElementById("passwordStrength");
+    const strengthBar = document.getElementById("strengthBar");
+    const strengthText = document.getElementById("strengthText");
+    const passwordHelp = document.getElementById("passwordHelp");
+    const registerForm = document.getElementById("registerForm");
+
+    if (!passwordInput || !registerForm) return;
+
+    // SHOW / HIDE PASSWORD
+    if (toggleButton) {
+        toggleButton.addEventListener("click", function () {
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            toggleButton.textContent = isPassword ? "Hide" : "Show";
+
+            toggleButton.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+            toggleButton.setAttribute("aria-pressed", String(isPassword));
+        });
+    }
+
+    const rules = {
+        length: {
+            element: document.getElementById("ruleLength"),
+            test: value => value.length >= 8
+        },
+        upper: {
+            element: document.getElementById("ruleUpper"),
+            test: value => /[A-Z]/.test(value)
+        },
+        lower: {
+            element: document.getElementById("ruleLower"),
+            test: value => /[a-z]/.test(value)
+        },
+        number: {
+            element: document.getElementById("ruleNumber"),
+            test: value => /[0-9]/.test(value)
+        },
+        special: {
+            element: document.getElementById("ruleSpecial"),
+            test: value => /[^A-Za-z0-9\s]/.test(value)
+        }
+    };
+
+    let passwordValid = false;
+
+    function updatePasswordStrength() {
+
+        const value = passwordInput.value;
+
+        if (strengthBox) {
+            strengthBox.hidden = value.length === 0;
+        }
+
+        if (!value) {
+            passwordValid = false;
+            strengthBar.style.width = "0%";
+            strengthText.textContent = "Weak";
+            passwordHelp.textContent =
+                "Use at least 8 characters for your password.";
+            return;
+        }
+
+        let score = 0;
+
+        Object.keys(rules).forEach(function (key) {
+
+            const rule = rules[key];
+            const valid = rule.test(value);
+
+            if (valid) {
+                score++;
+            }
+
+            rule.element.classList.toggle("valid", valid);
+            rule.element.classList.toggle("invalid", !valid);
+            rule.element.querySelector("span").textContent =
+                valid ? "✓" : "○";
+        });
+
+        const levels = {
+            0: { text: "Weak", color: "#dc5555", width: "10%" },
+            1: { text: "Weak", color: "#dc5555", width: "20%" },
+            2: { text: "Fair", color: "#d98b24", width: "40%" },
+            3: { text: "Good", color: "#8aa63d", width: "60%" },
+            4: { text: "Strong", color: "#168b70", width: "80%" },
+            5: { text: "Very Strong", color: "#087653", width: "100%" }
+        };
+
+        const level = levels[score];
+
+        strengthText.textContent = level.text;
+        strengthText.style.color = level.color;
+
+        strengthBar.style.width = level.width;
+        strengthBar.style.background = level.color;
+
+        passwordValid = score === 5;
+
+        passwordHelp.textContent = passwordValid
+            ? "Excellent! Your password meets all requirements."
+            : "Complete all five requirements to continue.";
+
+        passwordHelp.style.color = passwordValid
+            ? "#168b70"
+            : "#87948e";
+    }
+
+    passwordInput.addEventListener("input", updatePasswordStrength);
+
+    // PREVENT SUBMISSION IF PASSWORD IS WEAK
+    registerForm.addEventListener("submit", function (event) {
+
+        updatePasswordStrength();
+
+        if (!passwordValid) {
+            event.preventDefault();
+
+            passwordInput.focus();
+
+            if (passwordHelp) {
+                passwordHelp.textContent =
+                    "Please complete all password requirements first.";
+                passwordHelp.style.color = "#dc5555";
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

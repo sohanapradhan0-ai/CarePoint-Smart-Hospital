@@ -1,0 +1,316 @@
+
+{% extends "base.html" %}
+{% block title %}Clinical Workspace{% endblock %}
+{% block content %}
+
+<style>
+.clinical {
+    color: #19324d;
+}
+.clinical-hero {
+    background: linear-gradient(120deg,#102d50,#176b91,#24a1a2);
+    border-radius: 23px;
+    padding: 30px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+.clinical-hero:after {
+    content: "✚";
+    position: absolute;
+    right: 35px;
+    top: -28px;
+    font-size: 150px;
+    color: rgba(255,255,255,.08);
+}
+.clinical-hero h2 {
+    font-weight: 800;
+}
+.clinical-hero p {
+    color: #d4eaf2;
+    margin: 0;
+}
+.clinical-tag {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #aee8e9;
+    font-weight: 700;
+}
+.clinical-card {
+    background: white;
+    border: 1px solid #e8eff4;
+    border-radius: 18px;
+    padding: 21px;
+    height: 100%;
+    box-shadow: 0 5px 20px rgba(20,55,80,.04);
+    transition: .25s;
+}
+.clinical-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(20,55,80,.09);
+}
+.clinical-icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 22px;
+}
+.clinical-card small {
+    color: #8192a4;
+    font-weight: 600;
+}
+.clinical-card h3 {
+    font-size: 29px;
+    font-weight: 800;
+    margin: 12px 0 0;
+}
+.clinical-panel {
+    background: white;
+    border: 1px solid #e8eff4;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(20,55,80,.04);
+}
+.clinical-panel-head {
+    padding: 22px 24px;
+    border-bottom: 1px solid #edf1f5;
+}
+.clinical-panel-head h5 {
+    font-weight: 800;
+    margin: 0;
+}
+.clinical-table {
+    white-space: nowrap;
+    margin: 0;
+}
+.clinical-table thead th {
+    background: #f6fafc;
+    color: #8091a2;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    padding: 15px;
+    border: 0;
+}
+.clinical-table tbody td {
+    padding: 16px 15px;
+    vertical-align: middle;
+    font-size: 13px;
+    color: #4c6075;
+    border-color: #edf1f5;
+}
+.clinical-table tbody tr:hover {
+    background: #f7fbfd;
+}
+.patient-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: #24415c;
+}
+.patient-avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+    background: #e6f4f7;
+    color: #147e91;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+.clinical-status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.cs-pending { background:#fff2d9;color:#a36b00; }
+.cs-approved { background:#def7e9;color:#18834c; }
+.cs-completed { background:#e5edff;color:#345fb4; }
+.cs-cancelled { background:#ffe5e5;color:#bd3838; }
+.cs-other { background:#edf1f5;color:#65758a; }
+.clinical-select {
+    min-width: 115px;
+    border-radius: 9px;
+}
+.profile-action {
+    text-decoration: none;
+    border-radius: 30px;
+    padding: 11px 20px;
+    font-weight: 600;
+}
+@media(max-width:576px) {
+    .clinical-hero { padding: 23px; }
+    .clinical-hero h2 { font-size: 24px; }
+    .clinical-panel-head { padding: 17px; }
+}
+</style>
+
+<div class="clinical">
+
+    <!-- HERO -->
+    <div class="clinical-hero">
+        <div class="clinical-tag mb-2">CAREPOINT / CLINICAL WORKSPACE</div>
+        <h2>Welcome to Your Workspace 👨‍⚕️</h2>
+        <p>Manage your patients, appointments and clinical activities.</p>
+    </div>
+
+    <!-- APPOINTMENT OVERVIEW -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-4">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>All Appointments</small>
+                    <div class="clinical-icon" style="background:#e5f1ff;">📅</div>
+                </div>
+                <h3>{{ appointments|length }}</h3>
+                <small>Total assigned bookings</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-4">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Pending Requests</small>
+                    <div class="clinical-icon" style="background:#fff1d9;">⏳</div>
+                </div>
+                <h3>{{ appointments|selectattr('status','equalto','Pending')|list|length }}</h3>
+                <small>Awaiting your response</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-4">
+            <div class="clinical-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Completed</small>
+                    <div class="clinical-icon" style="background:#e0f7eb;">✓</div>
+                </div>
+                <h3>{{ appointments|selectattr('status','equalto','Completed')|list|length }}</h3>
+                <small>Successfully completed</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Clinical Management</h5>
+            <small class="text-secondary">Your professional workspace</small>
+        </div>
+
+        <a href="{{ url_for('doctor_profile') }}"
+           class="btn btn-primary profile-action">
+            <i class="bi bi-person-circle me-2"></i> My Profile
+        </a>
+    </div>
+
+    <!-- APPOINTMENT TABLE -->
+    <div class="clinical-panel">
+
+        <div class="clinical-panel-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5>Patient Appointments</h5>
+                <small class="text-secondary">Review and update patient bookings</small>
+            </div>
+
+            <span class="badge rounded-pill text-bg-primary px-3 py-2">
+                {{ appointments|length }} Records
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table clinical-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Appointment Date</th>
+                        <th>Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+
+                        <td>
+                            <div class="patient-info">
+                                <div class="patient-avatar">
+                                    {{ a.patient_name[:1]|upper }}
+                                </div>
+                                {{ a.patient_name }}
+                            </div>
+                        </td>
+
+                        <td>{{ a.appointment_date }}</td>
+                        <td>{{ a.appointment_time }}</td>
+                        <td>{{ a.reason or '—' }}</td>
+
+                        <td>
+                            {% if a.status == 'Pending' %}
+                                <span class="clinical-status cs-pending">● Pending</span>
+                            {% elif a.status == 'Approved' %}
+                                <span class="clinical-status cs-approved">● Approved</span>
+                            {% elif a.status == 'Completed' %}
+                                <span class="clinical-status cs-completed">● Completed</span>
+                            {% elif a.status == 'Cancelled' %}
+                                <span class="clinical-status cs-cancelled">● Cancelled</span>
+                            {% else %}
+                                <span class="clinical-status cs-other">{{ a.status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('update_status', appointment_id=a.id) }}">
+
+                                <select class="form-select form-select-sm clinical-select mb-2"
+                                        name="status" required>
+                                    {% for s in ['Pending','Approved','Completed','Cancelled'] %}
+                                    <option value="{{ s }}"
+                                        {% if a.status == s %}selected{% endif %}>
+                                        {{ s }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-primary btn-sm w-100">
+                                    <i class="bi bi-check2-circle me-1"></i> Save
+                                </button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div style="font-size:42px;">🩺</div>
+                            <h6 class="fw-bold mt-2">No Appointments Assigned</h6>
+                            <p class="text-secondary mb-0">
+                                Your patient appointments will appear here.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

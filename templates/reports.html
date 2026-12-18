@@ -1,0 +1,456 @@
+
+{% extends "base.html" %}
+{% block title %}Medical Reports | CarePoint{% endblock %}
+
+{% block content %}
+
+<style>
+    .report-page {
+        padding: 25px 0 45px;
+    }
+
+    .report-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 35px;
+        border-radius: 26px;
+        color: white;
+        background: linear-gradient(120deg, #064e3b, #047857, #10b981);
+        box-shadow: 0 15px 40px rgba(4, 120, 87, .18);
+    }
+
+    .report-hero::before {
+        content: "";
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.09);
+        right: -60px;
+        top: -100px;
+    }
+
+    .report-hero::after {
+        content: "";
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.07);
+        right: 130px;
+        bottom: -100px;
+    }
+
+    .report-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .report-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.17);
+        border: 1px solid rgba(255,255,255,.2);
+        font-size: 27px;
+        margin-bottom: 17px;
+    }
+
+    .report-hero p {
+        color: rgba(255,255,255,.78);
+        margin-bottom: 0;
+    }
+
+    .report-glass-card {
+        height: 100%;
+        padding: 27px;
+        border-radius: 23px;
+        background: rgba(255,255,255,.82);
+        border: 1px solid rgba(16,185,129,.13);
+        box-shadow: 0 12px 35px rgba(15, 23, 42, .055);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+    }
+
+    .report-section-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #d1fae5;
+        color: #047857;
+        font-size: 21px;
+    }
+
+    .report-form-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .report-input {
+        border: 1px solid #dbe7e2;
+        background: rgba(248,255,251,.9);
+        border-radius: 12px;
+        padding: 12px 14px;
+        min-height: 48px;
+        transition: .25s;
+    }
+
+    .report-input:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16,185,129,.12);
+        background: white;
+    }
+
+    .report-upload-area {
+        padding: 22px;
+        border: 1.5px dashed #86cbb0;
+        border-radius: 17px;
+        background: #f0fdf7;
+        transition: .25s;
+    }
+
+    .report-upload-area:hover {
+        border-color: #059669;
+        background: #e9fbf2;
+    }
+
+    .report-upload-symbol {
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    .report-submit {
+        width: 100%;
+        border: none;
+        border-radius: 13px;
+        padding: 13px 20px;
+        color: white;
+        font-weight: 700;
+        background: linear-gradient(110deg, #047857, #10b981);
+        box-shadow: 0 7px 18px rgba(5,150,105,.2);
+        transition: .25s;
+    }
+
+    .report-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 11px 23px rgba(5,150,105,.28);
+        color: white;
+    }
+
+    .report-list-heading {
+        font-weight: 800;
+        color: #12372d;
+    }
+
+    .report-table-card {
+        overflow: hidden;
+        border-radius: 22px;
+        border: 1px solid #e0eee7;
+        background: rgba(255,255,255,.9);
+        box-shadow: 0 12px 30px rgba(15,23,42,.05);
+    }
+
+    .report-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .report-table thead th {
+        background: #ecfdf5;
+        color: #065f46;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        padding: 17px 20px;
+        border-bottom: 1px solid #d1fae5;
+        white-space: nowrap;
+    }
+
+    .report-table tbody td {
+        padding: 18px 20px;
+        color: #475569;
+        border-color: #edf3ef;
+    }
+
+    .report-file-icon {
+        width: 39px;
+        height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #d1fae5;
+        color: #047857;
+        margin-right: 10px;
+        font-size: 18px;
+    }
+
+    .report-download-btn {
+        display: inline-block;
+        text-decoration: none;
+        color: #047857;
+        background: #d1fae5;
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .report-download-btn:hover {
+        color: white;
+        background: #047857;
+        transform: translateY(-1px);
+    }
+
+    .report-empty {
+        padding: 35px 15px !important;
+        text-align: center;
+    }
+
+    .report-empty-icon {
+        font-size: 34px;
+        margin-bottom: 10px;
+    }
+
+    .report-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: #047857;
+        font-weight: 700;
+        padding: 10px 16px;
+        border: 1px solid #a7f3d0;
+        border-radius: 12px;
+        background: #ecfdf5;
+        transition: .2s;
+    }
+
+    .report-back:hover {
+        color: white;
+        background: #047857;
+    }
+
+    @media(max-width: 768px) {
+        .report-hero {
+            padding: 26px 22px;
+        }
+
+        .report-glass-card {
+            padding: 20px;
+        }
+
+        .report-page {
+            padding-top: 15px;
+        }
+    }
+</style>
+
+<div class="container report-page">
+
+    <!-- HERO SECTION -->
+    <section class="report-hero mb-4">
+        <div class="report-hero-content">
+            <div class="report-icon">📁</div>
+            <h2 class="fw-bold mb-2">Medical Reports</h2>
+            <p>Securely upload, manage and access your medical documents.</p>
+        </div>
+    </section>
+
+    <div class="row g-4 mb-5">
+
+        <!-- UPLOAD FORM -->
+        <div class="col-lg-7">
+            <div class="report-glass-card">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="report-section-icon">⬆</div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Upload New Report</h5>
+                        <small class="text-secondary">Add your medical document securely</small>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+
+                    {% if session.get('role') in ['admin', 'doctor'] %}
+                    <div class="mb-3">
+                        <label class="report-form-label">Patient ID</label>
+                        <input type="number"
+                               name="patient_id"
+                               class="form-control report-input"
+                               min="1"
+                               placeholder="Enter patient ID"
+                               required>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="report-form-label">Report Title</label>
+                        <input type="text"
+                               name="title"
+                               class="form-control report-input"
+                               maxlength="150"
+                               placeholder="e.g. Blood Test Report"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="report-form-label">Medical Document</label>
+
+                        <div class="report-upload-area">
+                            <div class="text-center">
+                                <div class="report-upload-symbol">📄</div>
+                                <h6 class="fw-bold mb-1">Choose your report file</h6>
+                                <p class="text-secondary small mb-3">
+                                    Supported formats: PDF, JPG, JPEG, PNG
+                                </p>
+                            </div>
+
+                            <input type="file"
+                                   name="report_file"
+                                   class="form-control report-input"
+                                   accept=".pdf,.png,.jpg,.jpeg"
+                                   required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="report-submit">
+                        ⬆ Upload Medical Report
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- INFO CARD -->
+        <div class="col-lg-5">
+            <div class="report-glass-card">
+
+                <div class="report-section-icon mb-3">🛡️</div>
+                <h5 class="fw-bold mb-2">Your Health Documents</h5>
+                <p class="text-secondary small mb-4">
+                    Keep your medical records organized and accessible whenever you need them.
+                </p>
+
+                <div class="d-flex gap-3 mb-4">
+                    <div class="report-section-icon flex-shrink-0">📑</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Multiple Formats</h6>
+                        <small class="text-secondary">Upload PDF and image-based reports.</small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mb-4">
+                    <div class="report-section-icon flex-shrink-0">🔒</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Protected Access</h6>
+                        <small class="text-secondary">Access reports through your CarePoint account.</small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <div class="report-section-icon flex-shrink-0">📥</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Easy Download</h6>
+                        <small class="text-secondary">View or download available medical documents.</small>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="rounded-4 p-3" style="background:#ecfdf5;">
+                    <small class="fw-semibold" style="color:#047857;">
+                        💡 Tip: Use a clear report title so you can identify your document easily.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REPORT LIST -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h4 class="report-list-heading mb-1">Available Reports</h4>
+            <p class="text-secondary small mb-0">
+                Your uploaded medical documents
+            </p>
+        </div>
+        <span class="badge rounded-pill px-3 py-2"
+              style="background:#d1fae5;color:#047857;">
+            📂 Medical Records
+        </span>
+    </div>
+
+    <div class="report-table-card">
+        <div class="table-responsive">
+            <table class="table report-table">
+                <thead>
+                    <tr>
+                        <th>Report Title</th>
+                        <th>Uploaded On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="report-file-icon">📄</span>
+                                <span class="fw-semibold text-dark">{{ r.title }}</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="text-secondary">🕒 {{ r.created_at }}</span>
+                        </td>
+
+                        <td>
+                            <a class="report-download-btn"
+                               href="{{ url_for('download_report', report_id=r.id) }}">
+                                ↗ View / Download
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="report-empty">
+                            <div class="report-empty-icon">📂</div>
+                            <h6 class="fw-bold text-dark">No Reports Available</h6>
+                            <p class="text-secondary small mb-0">
+                                Your medical reports will appear here after uploading.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- BACK BUTTON -->
+    <div class="mt-4">
+        <a href="{{ url_for('dashboard') }}" class="report-back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
